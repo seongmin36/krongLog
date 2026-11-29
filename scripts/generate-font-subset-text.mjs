@@ -75,8 +75,11 @@ async function walk(dir) {
   return files.flat();
 }
 
-/** @returns {{ path: string, codepointCount: number }} */
-export async function generateFontSubsetCharsFile() {
+/**
+ * 레포 문자 집합을 모은다. 검사 스크립트(verify-font-glyphs)와 공유한다.
+ * @returns {Promise<Set<string>>}
+ */
+export async function collectRepoChars() {
   const charSet = new Set();
 
   for (const ch of FALLBACK_CHARS) {
@@ -101,6 +104,13 @@ export async function generateFontSubsetCharsFile() {
       }
     }
   }
+
+  return charSet;
+}
+
+/** @returns {Promise<{ path: string, codepointCount: number }>} */
+export async function generateFontSubsetCharsFile() {
+  const charSet = await collectRepoChars();
 
   const sorted = [...charSet].sort((a, b) =>
     a.localeCompare(b, "ko", { sensitivity: "base" }),
