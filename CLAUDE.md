@@ -15,6 +15,8 @@ pnpm format       # Prettier 일괄 적용
 pnpm format:check # Prettier 검사만
 pnpm check        # lint + format:check + typecheck
 pnpm verify:build # 빌드 결과물(dist) 검증. pnpm build 이후 실행
+pnpm font:subset  # 원본 폰트(public/fonts/source) → public/fonts/*.subset.woff2 재생성 (pyftsubset 필요)
+pnpm font:check   # 저장소 한글 글자가 subset 폰트에 모두 있는지 검사
 ```
 
 `package.json`의 `engines.node`는 `>=22.0.0`입니다. 커밋 전 훅(lefthook)과 CI 검사 흐름은 `docs/conventions/quality-checks.md`를 참고합니다.
