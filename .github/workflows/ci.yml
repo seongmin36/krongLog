@@ -35,3 +35,6 @@ jobs:
 
       - name: Verify build output
         run: pnpm verify:build
+
+      - name: Font glyph check
+        run: pnpm font:check
