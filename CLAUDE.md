@@ -17,6 +17,7 @@ pnpm check        # lint + format:check + typecheck
 pnpm verify:build # 빌드 결과물(dist) 검증. pnpm build 이후 실행
 pnpm font:subset  # 원본 폰트(public/fonts/source) → public/fonts/*.subset.woff2 재생성 (pyftsubset 필요)
 pnpm font:check   # 저장소 한글 글자가 subset 폰트에 모두 있는지 검사
+pnpm writing:check # 글의 해요체·금지어·옛 공식 검사 (인자: 파일 경로, 없으면 2026-08 이후 글)
 ```
 
 `package.json`의 `engines.node`는 `>=22.0.0`입니다. 커밋 전 훅(lefthook)과 CI 검사 흐름은 `docs/conventions/quality-checks.md`를 참고합니다.
@@ -44,7 +45,7 @@ pnpm font:check   # 저장소 한글 글자가 subset 폰트에 모두 있는지
 - `/about` → 소개 페이지, `/about/resume` → 이력서
 - `/rss.xml` → RSS 피드
 
-**AI 작업 방식:** 하네스 역할(수석 기획자·시니어 개발자·QA 리드·오피서) 프롬프트는 `docs/ai/harness/`에 있으며, 전체 흐름은 `README.md`의 "AI와 함께 개발하는 방식" 절에 정리되어 있습니다.
+**AI 작업 방식:** 에이전트 정의는 `.claude/agents/`에 있습니다. 코드 작업은 하네스(planner → worker → reviewer, 기록이 필요하면 officer)로, 글 작업은 formatter → editor → `pnpm writing:check` 순서로 합니다. 하네스 흐름은 `README.md`의 "AI와 함께 개발하는 방식" 절에, 글 흐름은 `docs/ai/writing/style-guide.md`에 있습니다.
 
 **주요 아키텍처 결정 사항:**
 - React는 클라이언트 사이드 인터랙션이 필요한 컴포넌트(`ThemeToggle.tsx`, `AppIcons.tsx`)에만 사용됩니다. 나머지 컴포넌트는 모두 `.astro` 파일입니다.
@@ -64,5 +65,7 @@ pnpm font:check   # 저장소 한글 글자가 subset 폰트에 모두 있는지
 **MDX 본문 줄바꿈:** 여러 문장이 한 호흡으로 이어지면 가독성이 떨어집니다. **논리 덩어리**(정의와 전제, 규칙과 이유, 서로 다른 주제)마다 **빈 줄**로 단락을 나누고, 같은 덩어리 안에서는 문장 끝에 **`<br />`**만 넣어 줄을 넘깁니다(HTML의 부드러운 줄바꿈, 에디터에서 Shift+Enter에 가깝습니다). Markdown에서 빈 줄 한 번은 새 `<p>`라 **세로 여백이 크게** 벌어지므로, “조금만 띄우기”에는 빈 줄 대신 `<br />`를 사용합니다. CommonMark의 “줄 끝 공백 두 칸 + 줄바꿈” 하드 브레이크는 소스에 잘 보이지 않아 유지보수에 불리하므로 이 저장소의 MDX에서는 쓰지 않습니다.
 
 **블로그 본문 작성·리라이트 시 에이전트 지시문(복사용):** `MDX 본문에서 긴 연속 서술은 한 단락으로 붙이지 말 것. 논리 덩어리마다 빈 줄로 구간을 나누고, 같은 덩어리 안에서는 문장마다 끝에 <br />로 줄만 바꿀 것(큰 단락 여백 없이 읽기 호흡).`
+
+**블로그 글 다듬기:** 사람이 쓴 초안을 감수할 때는 `docs/ai/writing/style-guide.md`(문체 기준, 2026년 8월 이후 톤)와 `.claude/agents/editor.md`(감수 에이전트 정의)를 따릅니다. 초안과 최종 문장은 사람이 쓰고, AI는 서식 정리·문장 다듬기·톤 맞추기만 돕습니다. 서식은 `.claude/agents/formatter.md`, 마지막 검사는 `pnpm writing:check`로 합니다.
 
 **동영상 파이프라인:** 원본 `.mov` 파일은 `raw-videos/` 폴더에 저장하며(git-ignored), `pnpm video:build` 또는 `pnpm build` 시 `scripts/process-videos.mjs`가 ffmpeg로 `public/videos/`에 `.mp4`로 자동 변환합니다. 이미 변환된 파일은 스킵됩니다. MDX에서는 `<Video src="/videos/폴더명/파일.mp4" />` 컴포넌트(`src/components/mdx/Video.astro`)로 사용하며, 런타임 JS 없이 `<video>` 태그만 렌더링됩니다.

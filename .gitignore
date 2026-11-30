@@ -48,7 +48,8 @@ coverage/
 
 .omc/
 .worktrees/
-.claude/
+.claude/*
+!.claude/agents/
 
 .cache/
 
