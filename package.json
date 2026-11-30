@@ -15,6 +15,7 @@
     "typecheck": "astro check",
     "font:subset": "node scripts/font-subset.mjs",
     "font:check": "node scripts/verify-font-glyphs.mjs",
+    "writing:check": "node scripts/check-writing.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
