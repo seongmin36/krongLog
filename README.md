@@ -52,17 +52,20 @@ Claude Code는 세션을 시작할 때 [CLAUDE.md](CLAUDE.md)를 자동으로 �
 - [docs/conventions/quality-checks.md](docs/conventions/quality-checks.md): 커밋 전 훅과 CI 검사 흐름
 - [docs/conventions/style-tokens.md](docs/conventions/style-tokens.md): 스타일 토큰 규칙
 - [docs/templates/](docs/templates/): 글 종류별 작성 템플릿
+- [docs/ai/writing/style-guide.md](docs/ai/writing/style-guide.md): 블로그 문체 기준과 글 작성 흐름
 
 ### 하네스
 
 하네스는 AI 한 명에게 모든 일을 맡기지 않고, 역할이 다른 에이전트 여러 명을 정해진 순서로 실행하는 작업 구조입니다. 각 에이전트는 자기 역할의 프롬프트만 받고, 결과를 정해진 YAML 형식으로 다음 에이전트에게 넘깁니다.
 
+역할은 프로젝트 서브에이전트 파일(`.claude/agents/`)로 정의합니다. 파일 앞부분의 설정으로 역할마다 모델과 쓸 수 있는 도구를 정합니다. 예를 들어 기획자와 QA 리드는 Edit·Write 도구를 막아 파일을 고치지 못하게 합니다.
+
 | 역할 | 모델 | 맡는 일 | 하지 않는 일 |
 | --- | --- | --- | --- |
-| 수석 기획자 ([planner.md](docs/ai/harness/planner.md)) | Claude Sonnet | 요청을 step으로 나누고, step마다 검증 조건(verify)을 정합니다. | 직접 코드를 쓰지 않습니다. 측정할 수 없는 기준을 두지 않습니다. |
-| 시니어 개발자 ([worker.md](docs/ai/harness/worker.md)) | Claude Haiku | 기획서의 step을 순서대로 실행하고, 각 step의 verify를 통과시킵니다. | 기획서에 없는 기능을 넣지 않습니다. 인접 코드를 고치지 않습니다. |
-| QA 리드 ([reviewer.md](docs/ai/harness/reviewer.md)) | Claude Sonnet | 성공 기준과 개발자의 검증 결과를 하나씩 대조해 승인하거나 반려합니다. | 직접 수정하지 않습니다. 증거 없이 승인하지 않습니다. |
-| 오피서 ([officer.md](docs/ai/harness/officer.md), 선택) | - | 기록이 필요할 때만, 승인된 작업을 노션에 남깁니다. | 판단하거나 수정하지 않습니다. |
+| 수석 기획자 ([planner.md](.claude/agents/planner.md)) | Claude Sonnet | 요청을 step으로 나누고, step마다 검증 조건(verify)을 정합니다. | 직접 코드를 쓰지 않습니다. 측정할 수 없는 기준을 두지 않습니다. |
+| 시니어 개발자 ([worker.md](.claude/agents/worker.md)) | Claude Haiku | 기획서의 step을 순서대로 실행하고, 각 step의 verify를 통과시킵니다. | 기획서에 없는 기능을 넣지 않습니다. 인접 코드를 고치지 않습니다. |
+| QA 리드 ([reviewer.md](.claude/agents/reviewer.md)) | Claude Sonnet | 성공 기준과 개발자의 검증 결과를 하나씩 대조해 승인하거나 반려합니다. | 직접 수정하지 않습니다. 증거 없이 승인하지 않습니다. |
+| 오피서 ([officer.md](.claude/agents/officer.md), 선택) | - | 기록이 필요할 때만, 승인된 작업을 노션에 남깁니다. | 판단하거나 수정하지 않습니다. |
 
 모델은 Claude Code의 `sonnet`, `haiku` 별칭으로 지정합니다. 별칭은 그 시점의 최신 Sonnet, Haiku 모델을 가리킵니다.
 
@@ -132,15 +135,20 @@ Node.js 22 이상과 pnpm 10이 필요합니다.
 | `pnpm check` | lint, format:check, typecheck를 한 번에 실행합니다. |
 | `pnpm font:subset` | 원본 폰트에서 subset 폰트를 다시 만듭니다. `pyftsubset`(fonttools)이 필요합니다. |
 | `pnpm font:check` | 저장소의 한글이 subset 폰트에 모두 있는지 검사합니다. |
+| `pnpm writing:check` | 글의 해요체, 쉬운 말 금지어, 옛 공식을 검사합니다. 파일을 주지 않으면 2026년 8월 이후 글을 검사합니다. |
 
 ## 글 작성 방식
 
-주제, 초안, 최종 문장은 사람이 씁니다. 노션에 주제와 초안을 쓰고, 템플릿에 맞춰 MDX로 옮긴 뒤 직접 읽으며 고칩니다. 위의 하네스는 코드 작업에만 쓰고, 글은 거치지 않습니다.
+주제, 초안, 최종 문장은 사람이 씁니다. 노션에 쓴 초안을 템플릿에 맞춰 MDX로 옮긴 뒤, 아래 순서로 확인합니다. 위의 하네스는 코드 작업에만 쓰고, 글은 거치지 않습니다.
 
-AI는 요청할 때만 돕습니다. 서식을 템플릿에 맞게 정리하고, 문장을 다듬고, 글의 톤과 감수성을 맞추는 일입니다.
+1. 서식 정리([formatter](.claude/agents/formatter.md)): frontmatter, 줄바꿈, 강조 서식만 정리하고 문장은 바꾸지 않습니다. 바뀐 내용은 사람이 `git diff`로 확인합니다.
+2. 톤 감수([editor](.claude/agents/editor.md)): [문체 가이드](docs/ai/writing/style-guide.md)와 기준 글을 보고 문장별 제안만 냅니다. 파일을 고칠 권한이 없고, 사람이 고른 제안만 적용합니다.
+3. 규칙 검사(`pnpm writing:check`): AI가 아닌 스크립트로 해요체, 금지어, 옛 마무리 공식을 찾습니다.
+
+AI끼리 서로 고치는 반복은 두지 않습니다. 겪지 않은 경험을 지어낼 수 있기 때문입니다.
 
 | 글 종류 | 템플릿 | 정해 둔 것 |
 | --- | --- | --- |
-| 블로그 글 | [blog-template.md](docs/templates/blog-template.md) | frontmatter와 태그 순서, 도입부, 제목 단계, 형광펜·줄바꿈 규칙, 표·코드·이미지·동영상, 실험 섹션, 출처 카드, 마치며, 톤, 금지 사항 |
+| 블로그 글 | [blog-template.md](docs/templates/blog-template.md) | frontmatter와 태그 순서, 도입부, 제목 단계, 형광펜·줄바꿈 규칙, 표·코드·이미지·동영상, 실험 섹션, 출처 카드, 후기, 톤, 금지 사항 |
 | 알고리즘 회고 | [algorithm-post-template.md](docs/templates/algorithm-post-template.md) | 고정 도입문, 문제 한눈에 보기 표, 문제를 주제별로 묶기, 풀이 전 생각 → 구현 → 리뷰어 피드백, 용어 설명 기준 |
 | 아카이브 | [archive-template.md](docs/templates/archive-template.md) | frontmatter, 구분선, 본문 서식, 주제별 아이콘, 링크, 목록 카드 |
