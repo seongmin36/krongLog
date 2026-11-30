@@ -133,8 +133,14 @@ Node.js 22 이상과 pnpm 10이 필요합니다.
 | `pnpm font:subset` | 원본 폰트에서 subset 폰트를 다시 만듭니다. `pyftsubset`(fonttools)이 필요합니다. |
 | `pnpm font:check` | 저장소의 한글이 subset 폰트에 모두 있는지 검사합니다. |
 
-## 글 작성 규칙
+## 글 작성 방식
 
-- 블로그 글: [docs/templates/blog-template.md](docs/templates/blog-template.md)
-- 알고리즘 회고: [docs/templates/algorithm-post-template.md](docs/templates/algorithm-post-template.md)
-- 아카이브: [docs/templates/archive-template.md](docs/templates/archive-template.md)
+주제, 초안, 최종 문장은 사람이 씁니다. 노션에 주제와 초안을 쓰고, 템플릿에 맞춰 MDX로 옮긴 뒤 직접 읽으며 고칩니다. 위의 하네스는 코드 작업에만 쓰고, 글은 거치지 않습니다.
+
+AI는 요청할 때만 돕습니다. 서식을 템플릿에 맞게 정리하고, 문장을 다듬고, 글의 톤과 감수성을 맞추는 일입니다.
+
+| 글 종류 | 템플릿 | 정해 둔 것 |
+| --- | --- | --- |
+| 블로그 글 | [blog-template.md](docs/templates/blog-template.md) | frontmatter와 태그 순서, 도입부, 제목 단계, 형광펜·줄바꿈 규칙, 표·코드·이미지·동영상, 실험 섹션, 출처 카드, 마치며, 톤, 금지 사항 |
+| 알고리즘 회고 | [algorithm-post-template.md](docs/templates/algorithm-post-template.md) | 고정 도입문, 문제 한눈에 보기 표, 문제를 주제별로 묶기, 풀이 전 생각 → 구현 → 리뷰어 피드백, 용어 설명 기준 |
+| 아카이브 | [archive-template.md](docs/templates/archive-template.md) | frontmatter, 구분선, 본문 서식, 주제별 아이콘, 링크, 목록 카드 |
