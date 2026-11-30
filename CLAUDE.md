@@ -23,9 +23,9 @@ pnpm font:check   # 저장소 한글 글자가 subset 폰트에 모두 있는지
 
 ## 아키텍처
 
-`https://blog.kronglog.dev` 에 Vercel로 배포된 **Astro v6 정적 블로그**입니다. 콘텐츠는 한국어 합쇼체(`~합니다`, `~입니다`)로 작성됩니다.
+`https://blog.kronglog.dev` 에 Vercel로 배포된 **Astro v7 정적 블로그**입니다. 콘텐츠는 한국어 합쇼체(`~합니다`, `~입니다`)로 작성됩니다.
 
-**스택:** Astro 6 (SSG) + TypeScript 6 + Vite 7 (pnpm `overrides`로 고정) + React 19 (인터랙티브 아일랜드 전용) + Tailwind CSS v4 + MDX + Nanostores
+**스택:** Astro 7 (SSG) + TypeScript 6 + Vite 8 (pnpm `overrides`로 고정) + React 19 (인터랙티브 아일랜드 전용) + Tailwind CSS v4 + MDX + Nanostores
 
 **콘텐츠 컬렉션:** 블로그 포스트는 `src/content/post/blog/**/*.{md,mdx}` 경로에 위치하며, `src/content.config.ts`에서 glob으로 로드됩니다. 스키마 필수 필드는 `title`과 `date`이며, 선택 필드는 `description`, `updatedDate`, `tags`입니다. `image`는 스키마상 선택이지만 모든 포스트에 포함하는 것을 원칙으로 합니다.
 
@@ -33,13 +33,18 @@ pnpm font:check   # 저장소 한글 글자가 subset 폰트에 모두 있는지
 
 **태그 (`tags`):** 포스트당 **2~3개**, **큰 규모 → 구체적 주제** 순. 일반 글 예: `["Backend", "Nest.js", "TypeORM"]`. leetcode 주간 회고는 첫 태그 `알고리즘` 고정 후 핵심 개념 (`["알고리즘", "Hash", "DP"]` 등). 상세 규칙은 `docs/templates/blog-template.md`, `docs/templates/algorithm-post-template.md` 참고.
 
-**디렉터리 구조 (`src/`):** `pages/`(라우트, 데이터 조합만) · `layouts/`(`BaseLayout`, `partials/`에 Header·NavLink) · `components/{home,blog,archive}/`(화면별 UI) · `components/mdx/`(MDX 본문에서 import하는 CodeBlock·LinkCard·GithubCard·Video) · `components/ui/`(범용 부품) · `lib/`(순수 함수) · `styles/`. 새 파일 위치와 역할 분리 기준은 `docs/conventions/file-structure.md`를 따릅니다.
+**디렉터리 구조 (`src/`):** `pages/`(라우트, 데이터 조합만) · `layouts/`(`BaseLayout`, `partials/`에 Header·NavLink) · `components/{home,blog,archive,about,resume}/`(화면별 UI) · `components/mdx/`(MDX 본문에서 import하는 CodeBlock·LinkCard·GithubCard·Video) · `components/ui/`(범용 부품) · `lib/`(순수 함수) · `styles/`. 새 파일 위치와 역할 분리 기준은 `docs/conventions/file-structure.md`를 따릅니다.
 
 **라우팅:**
 - `/` → 홈 (최근 포스트)
 - `/blogs` → 전체 포스트 목록
 - `/blogs/[...slug]` → 개별 포스트 (SSG)
-- `/about` → 소개 페이지
+- `/archive` → 아카이브 목록, `/archive/[slug]` → 개별 아카이브 글
+- `/archive/chunks/[key]` → 아카이브 목록을 나눠 불러오는 HTML 조각 (sitemap·robots에서 제외)
+- `/about` → 소개 페이지, `/about/resume` → 이력서
+- `/rss.xml` → RSS 피드
+
+**AI 작업 방식:** 하네스 역할(수석 기획자·시니어 개발자·QA 리드·오피서) 프롬프트는 `docs/ai/harness/`에 있으며, 전체 흐름은 `README.md`의 "AI와 함께 개발하는 방식" 절에 정리되어 있습니다.
 
 **주요 아키텍처 결정 사항:**
 - React는 클라이언트 사이드 인터랙션이 필요한 컴포넌트(`ThemeToggle.tsx`, `AppIcons.tsx`)에만 사용됩니다. 나머지 컴포넌트는 모두 `.astro` 파일입니다.
