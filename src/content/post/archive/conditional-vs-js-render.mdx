@@ -1,0 +1,45 @@
+---
+title: "조건식 분기 렌더링 vs JS 렌더링"
+date: 2026-11-02T12:00:00+09:00
+icon: "lucide:atom"
+tags: ["TIL", "Astro"]
+---
+
+import LinkCard from "@/components/mdx/LinkCard.astro";
+
+---
+
+현재 내 블로그에서는 아래와 같이 조건식 분기처리 렌더링 방식을 사용한다.
+
+![](../../../assets/archive/conditional-vs-js-render/1.png)
+
+이 방식은 빌드할 때 모든 글을 [대표글]과 [카드] 두 가지 모양으로 미리 HTML에 그려넣는다. 블로그에서 필터링 역할을 맡는 칩 버튼을 누르면 JS가 태그를 보고 `hidden` 속성만 켜고 끄면서 보여줄 글을 고르는 방식이다.
+
+- **장점:** 네트워크 요청이 없고, 이미 있는 DOM을 토글만 하기 때문에 필터가 즉시 바뀐다.
+- **단점:** 화면에는 7개만 보이는데, HTML에는 글 수 x 2개의 카드가 들어 있다. 글이 27개인 지금, 홈 HTML 용량이 182KB였고, 그중 대표글이 약 81KB, 카드가 약 55KB를 차지했다.
+
+따라서 글이 늘어날수록 용량도 같이 커지는 구조다.
+
+## 틀 + 데이터로 필요할 때 그리기
+
+그래서 구조를 바꾸었고, 바꾼 방식은 '틀 + 데이터로 필요할 때 그리는' JS 렌더 방식이다.
+이 방식은 HTML에 세 가지만 둔다.
+
+1. 첫 화면에 보일 카드 7개(SSR)
+2. 대표글과 카드의 빈 프레임 미리 렌더 (`<template>`)
+3. 전체 글의 메타데이터 JSON (제목, 설명, 날짜, 태그, 이미지 경로)
+
+칩을 누르면 JSON에서 해당 태그(ex. "post", "description", …)의 글을 고르고, 틀을 복제한 뒤 `data-field`로 표시해 둔 자리에 값을 채워 화면에 넣는다.
+(처음에는 HTML 문자열을 만들어 `innerHTML`로 넣으려 했는데, 그러면 카드 마크업이 컴포넌트와 JS 두 곳에 생긴다.)
+
+프레임도 같은 컴포넌트로 렌더하면 카드 모양은 컴포넌트 한 곳에서만 관리된다. 값은 `textContent`로 넣으니 이스케이프도 신경 쓸 필요가 없다.
+
+이렇게 바꾸면서 컴포넌트에서 `{description && <p>…</p>}` 같은 조건부 렌더를 없앤다. 요소는 항상 렌더하고 `hidden`으로만 숨긴다. 틀에 자리가 있어야 JS가 값을 채울 수 있기 때문이다.
+
+![](../../../assets/archive/conditional-vs-js-render/2.png)
+
+결과적으로 홈 HTML은 약 182KB → 약 93.6KB가 됐다.
+
+빈 프레임을 미리 렌더해 두는 `<template>` 요소는 MDN에서 자세히 볼 수 있다.
+
+<LinkCard url="https://developer.mozilla.org/ko/docs/Web/HTML/Reference/Elements/template" />
