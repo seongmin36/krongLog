@@ -1,0 +1,84 @@
+---
+title: "pre-commit 모듈 husky vs lefthook"
+date: 2026-10-30T12:00:00+09:00
+icon: "lucide:git-commit-horizontal"
+tags: ["TIL", "Git"]
+---
+
+import LinkCard from "@/components/mdx/LinkCard.astro";
+
+---
+
+기본적으로 `pre-commit`을 위한 두 모듈은 `git commit` 명령어가 실행하기 직전에 자동으로 실행되는 설정이다.
+
+두 모듈의 차이는 husky는 기본적으로 `.husky/pre-commit`에서 보통 `npx lint-staged`를 호출하고, 실제 파일 매칭과 `eslint --fix`, `prettier --write`, 재스테이징은 lint-staged가 처리한다.
+반면, lefthook은 `pre-commit`, `glob`, `{staged_files}`, `stage_fixed` 같은 기능을 설정 파일 안에서 직접 제공한다.
+
+이를 표로 정리한다면,
+
+| 항목 | Lefthook(Go) | Husky + lint-staged(Node.js) |
+| --- | --- | --- |
+| 역할 분담 | 훅 실행, 파일 필터링, 병렬/직렬 실행, 수정 파일 재스테이징을 모두 처리 | Husky는 훅 실행만 담당, lint-staged가 파일 필터링과 명령 실행 담당 |
+| 설정 위치 | 보통 `lefthook.yml` 하나 | `.husky/pre-commit` + lint-staged 설정 |
+| staged 파일 전달 | `{staged_files}` 플레이스홀더 사용 | lint-staged가 매칭 파일을 명령에 전달 |
+| 자동 수정 반영 | `stage_fixed: true` | lint-staged가 수정된 파일을 자동으로 다시 스테이징 |
+| 실행 제어 | `piped: true`로 직렬 실행, 기본은 병렬 실행 가능 | 기본적으로 설정된 작업을 순차 실행하며, 실패 시 중단 |
+
+## lefthook
+
+- `piped: true`: 여러 job을 순차 실행한다. 즉, ESLint가 실패하면 Prettier는 실행하지 않는다.
+- `glob`: 변경된 파일 중 해당 확장자에 맞는 파일만 대상으로 한다.
+- `{staged_files}`: 현재 스테이징된 파일 목록으로 치환된다.
+- `--fix` / `--write`: 자동 수정 가능한 항목을 직접 수정한다.
+- `stage_fixed: true`: 자동 수정된 파일을 다시 스테이징 영역에 반영한다. 따라서 수정된 내용이 커밋에 포함된다.
+
+실행 순서
+
+1. `git commit` 실행
+2. lefthook이 `pre-commit` 훅을 감지
+3. `piped: true`이므로 ESLint job을 먼저 실행
+4. ESLint가 `--fix`로 수정하면 해당 파일을 다시 스테이징
+5. ESLint가 성공하면 Prettier job 실행
+6. Prettier가 포맷을 수정하면 다시 스테이징
+7. 모든 job이 성공하면 커밋 진행, 하나라도 실패하면 커밋 중단
+
+## husky + lint-staged
+
+실행 순서
+
+1. `git commit` 실행
+2. husky가 `.husky/pre-commit` 스크립트를 실행
+3. 스크립트가 `lint-staged`를 호출
+4. lint-staged가 스테이징된 파일 중 glob에 맞는 파일을 추림
+5. JS·TS·Astro 파일에는 `eslint --fix` 실행
+6. 이어서 같은 파일에 `prettier --write` 실행
+7. CSS·JSON 파일에는 Prettier만 실행
+8. 수정된 파일을 다시 스테이징하고, 린트 오류가 남으면 커밋 중단
+
+lint-staged는 전체 저장소가 아니라 커밋 대상 파일만 검사하기 때문에, 매 커밋마다 전체 프로젝트를 검사하는 방식보다는 빠르다.
+
+## 주의점
+
+두 가지 모두 주의점이 있다.
+
+- **glob 공백:** 본인이 실수한 것이기도 한데, glob의 쉼표 뒤 공백은 넣지 않는 것이 안전하다. 공백이 포함되면 일부 도구나 셸에서 ` mjs`처럼 앞에 공백이 붙은 확장자로 해석될 수 있기 때문이다.
+- **ESLint와 Prettier 충돌:** ESLint와 Prettier가 서로 다른 포맷을 요구하면, `eslint --fix` → `prettier --write` 순서로 실행해도 커밋마다 계속 수정이 반복될 수 있다.
+  이 경우 ESLint에서 스타일 규칙을 비활성화하고 `eslint-config-prettier`를 사용하는 것이 일반적이다.
+- **부분 스테이징:** 파일의 일부만 `git add -p`로 스테이징한 경우, 훅이 파일 전체에 `--fix`나 `--write`를 적용하면 스테이징하지 않은 변경까지 함께 바뀔 수 있다.
+  Lefthook의 `stage_fixed`는 이 상황을 다루기 위한 내부 처리 로직이 있지만, 의도하지 않은 변경이 포함될 수 있으니 커밋 전 diff를 확인하는 것이 좋다.
+- **husky는 단독으로 부족:** husky만 쓰면 보통 아래처럼 되는데, 이 명령은 변경 파일이 아니라 프로젝트 전체를 대상으로 실행할 위험이 있다.
+
+  ```bash
+  pnpm exec eslint --fix .
+  pnpm exec prettier --write .
+  ```
+
+  따라서 Husky를 쓴다면 `lint-staged`를 함께 쓰는 것이 표준적인 구성이다.
+
+본인이 lefthook을 선택한 기준은 성능과 설정 응집도다. Lefthook은 훅 설정과 파일 필터링을 한 파일에서 관리할 수 있어 유리하기 때문이다.
+
+lefthook의 `stage_fixed`, husky와 함께 쓰는 lint-staged의 동작은 공식 문서에서 자세히 볼 수 있다.
+
+<LinkCard url="https://lefthook.dev/configuration/stage_fixed/" />
+
+<LinkCard url="https://github.com/lint-staged/lint-staged" />
