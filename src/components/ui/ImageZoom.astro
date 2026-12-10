@@ -1,12 +1,21 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
 <dialog
   id="image-zoom"
   aria-label="이미지 확대"
+  data-zoom="fit"
   class="image-zoom m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/80"
 >
-  <img
-    alt=""
-    class="max-h-[90dvh] max-w-[95vw] cursor-zoom-out rounded-lg object-contain"
-  />
+  <img alt="" class="rounded-lg object-contain" />
+  <button
+    type="button"
+    aria-label="닫기"
+    class="fixed top-4 right-4 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+  >
+    <Icon name="lucide:x" width={20} height={20} />
+  </button>
 </dialog>
 
 <style>
@@ -19,8 +28,41 @@
       display 0.2s allow-discrete;
   }
 
+  /* flex는 열린 상태에만 줘서 닫힌 dialog는 display none을 유지한다 */
   .image-zoom[open] {
     opacity: 1;
+    display: flex;
+  }
+
+  /* 원본 크기: 창을 화면 전체로 넓혀 넘치는 부분은 스크롤한다 */
+  .image-zoom[open][data-zoom="actual"] {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    overflow: auto;
+  }
+
+  /* 화면 맞춤: 창 안에 맞춰 줄인다 */
+  .image-zoom[data-zoom="fit"] img {
+    max-height: 90dvh;
+    max-width: 95vw;
+    cursor: zoom-in;
+  }
+
+  /* 원본 크기: 줄이지 않고, 넘치면 잘리지 않도록 margin auto로 둔다 */
+  .image-zoom[data-zoom="actual"] img {
+    flex: none;
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    cursor: zoom-out;
+  }
+
+  /* 원본보다 작게 보여서 확대할 필요가 없는 이미지는 누르면 바로 닫는다 */
+  .image-zoom[data-fit-only] img {
+    cursor: zoom-out;
   }
 
   .image-zoom::backdrop {
@@ -58,22 +100,68 @@
 <script>
   // 상수·타입
   const ZOOMABLE = ".prose img";
+  type ZoomState = "fit" | "actual";
 
   // DOM 참조
   const dialog = document.getElementById("image-zoom");
   const zoomed = dialog?.querySelector("img");
+  const closeButton = dialog?.querySelector('button[aria-label="닫기"]');
 
-  // 함수
+  // 헬퍼
+  // 화면 맞춤 크기가 원본 이상이면 더 키울 수 없다
+  const isFitOnly = (img: HTMLImageElement) =>
+    img.complete &&
+    img.naturalWidth > 0 &&
+    img.clientWidth >= img.naturalWidth &&
+    img.clientHeight >= img.naturalHeight;
+
+  // 렌더 (상태 → DOM)
+  const setZoom = (state: ZoomState) => {
+    dialog?.setAttribute("data-zoom", state);
+  };
+
+  const markFitOnly = () => {
+    if (!zoomed) return;
+    dialog?.toggleAttribute("data-fit-only", isFitOnly(zoomed));
+  };
+
+  // 액션
   const open = (img: HTMLImageElement) => {
-    if (
-      !(dialog instanceof HTMLDialogElement) ||
-      !(zoomed instanceof HTMLImageElement)
-    ) {
-      return;
-    }
+    if (!(dialog instanceof HTMLDialogElement) || !zoomed) return;
     zoomed.src = img.currentSrc || img.src;
     zoomed.alt = img.alt;
+    dialog.removeAttribute("data-fit-only");
+    setZoom("fit");
     dialog.showModal();
+    // 같은 src는 load 이벤트가 다시 오지 않을 수 있어 이미 로드됐는지 먼저 본다
+    if (zoomed.complete) {
+      markFitOnly();
+    } else {
+      zoomed.addEventListener("load", markFitOnly, { once: true });
+    }
+  };
+
+  // 누른 지점을 원본 크기에서도 같은 자리에 둔다
+  const toActual = (event: MouseEvent) => {
+    if (!dialog || !zoomed) return;
+    const rect = zoomed.getBoundingClientRect();
+    const rateX = (event.clientX - rect.left) / rect.width;
+    const rateY = (event.clientY - rect.top) / rect.height;
+    setZoom("actual");
+    dialog.scrollLeft = rateX * zoomed.naturalWidth - event.clientX;
+    dialog.scrollTop = rateY * zoomed.naturalHeight - event.clientY;
+  };
+
+  const toFit = () => {
+    if (!dialog) return;
+    setZoom("fit");
+    dialog.scrollLeft = 0;
+    dialog.scrollTop = 0;
+  };
+
+  const reset = () => {
+    toFit();
+    dialog?.removeAttribute("data-fit-only");
   };
 
   // 이벤트 연결
@@ -85,8 +173,24 @@
     open(img);
   });
 
-  // 배경이나 확대된 이미지를 누르면 닫는다 (ESC는 dialog 기본 동작)
+  zoomed?.addEventListener("click", (event) => {
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    if (dialog.hasAttribute("data-fit-only")) {
+      dialog.close();
+    } else if (dialog.dataset.zoom === "actual") {
+      toFit();
+    } else {
+      toActual(event);
+    }
+  });
+
+  // 배경이나 닫기 버튼을 누르면 닫는다 (ESC는 dialog 기본 동작)
   if (dialog instanceof HTMLDialogElement) {
-    dialog.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    closeButton?.addEventListener("click", () => dialog.close());
+    // 닫힐 때 다음 열림을 위해 상태를 되돌린다
+    dialog.addEventListener("close", reset);
   }
 </script>
