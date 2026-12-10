@@ -34,7 +34,7 @@ import { Icon } from "astro-icon/components";
     display: flex;
   }
 
-  /* 원본 크기: 창을 화면 전체로 넓혀 넘치는 부분은 스크롤한다 */
+  /* 확대 크기: 창을 화면 전체로 넓혀 넘치는 부분은 스크롤한다 */
   .image-zoom[open][data-zoom="actual"] {
     inset: 0;
     width: 100vw;
@@ -51,7 +51,7 @@ import { Icon } from "astro-icon/components";
     cursor: zoom-in;
   }
 
-  /* 원본 크기: 줄이지 않고, 넘치면 잘리지 않도록 margin auto로 둔다 */
+  /* 확대 크기: 줄이지 않고, 넘치면 잘리지 않도록 margin auto로 둔다 */
   .image-zoom[data-zoom="actual"] img {
     flex: none;
     max-width: none;
@@ -100,6 +100,8 @@ import { Icon } from "astro-icon/components";
 <script>
   // 상수·타입
   const ZOOMABLE = ".prose img";
+  // 화면 맞춤 크기 대비 확대 배율, 원본보다 커지지 않음
+  const ZOOM_SCALE = 1.5;
   type ZoomState = "fit" | "actual";
 
   // DOM 참조
@@ -141,19 +143,23 @@ import { Icon } from "astro-icon/components";
     }
   };
 
-  // 누른 지점을 원본 크기에서도 같은 자리에 둔다
+  // 누른 지점을 확대 크기에서도 같은 자리에 둔다
   const toActual = (event: MouseEvent) => {
     if (!dialog || !zoomed) return;
     const rect = zoomed.getBoundingClientRect();
     const rateX = (event.clientX - rect.left) / rect.width;
     const rateY = (event.clientY - rect.top) / rect.height;
+    const width = Math.min(zoomed.naturalWidth, rect.width * ZOOM_SCALE);
+    const height = (width * zoomed.naturalHeight) / zoomed.naturalWidth;
+    zoomed.style.width = `${width}px`;
     setZoom("actual");
-    dialog.scrollLeft = rateX * zoomed.naturalWidth - event.clientX;
-    dialog.scrollTop = rateY * zoomed.naturalHeight - event.clientY;
+    dialog.scrollLeft = rateX * width - event.clientX;
+    dialog.scrollTop = rateY * height - event.clientY;
   };
 
   const toFit = () => {
     if (!dialog) return;
+    zoomed?.style.removeProperty("width");
     setZoom("fit");
     dialog.scrollLeft = 0;
     dialog.scrollTop = 0;
