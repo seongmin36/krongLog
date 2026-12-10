@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
+import ImageZoom from "@/components/ui/ImageZoom.astro";
 import { archiveIndexPath, archivePostPath } from "@/lib/blog-url";
 import { formatKstDotDate, formatKstTime } from "@/lib/format-date";
 import {
@@ -110,9 +111,12 @@ const neighborTitleClass =
 
     {
       hasBody && (
-        <div class="prose prose-blog mt-8 text-[17px]">
-          <slot />
-        </div>
+        <>
+          <div class="prose prose-blog mt-8 text-[17px]">
+            <slot />
+          </div>
+          <ImageZoom />
+        </>
       )
     }
 

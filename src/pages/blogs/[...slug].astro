@@ -6,6 +6,7 @@ import Tag from "@/components/ui/Tag.astro";
 import { formatDotDate } from "@/lib/format-date";
 import Comments from "@/components/blog/Comments.astro";
 import TableOfContents from "@/components/blog/TableOfContents.astro";
+import ImageZoom from "@/components/ui/ImageZoom.astro";
 import { getOgImageUrl } from "@/lib/og-image";
 
 export async function getStaticPaths() {
@@ -91,6 +92,7 @@ const ogImage = await getOgImageUrl(image, Astro.site);
     <div class="prose prose-blog">
       <Content />
     </div>
+    <ImageZoom />
 
     <!-- 하단 네비게이션 -->
     <div class="mt-16 border-t border-gray-100 pt-6 dark:border-gray-800">

@@ -84,7 +84,7 @@
 
 /* 본문 이미지 */
 .prose img {
-  @apply rounded-lg border border-gray-200 dark:border-gray-700;
+  @apply cursor-pointer rounded-lg border border-gray-200 dark:border-gray-700;
 }
 
 /* 이미지 캡션 */
