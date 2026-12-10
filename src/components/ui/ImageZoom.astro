@@ -1,0 +1,92 @@
+<dialog
+  id="image-zoom"
+  aria-label="이미지 확대"
+  class="image-zoom m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/80"
+>
+  <img
+    alt=""
+    class="max-h-[90dvh] max-w-[95vw] cursor-zoom-out rounded-lg object-contain"
+  />
+</dialog>
+
+<style>
+  /* 열릴 때 페이드 인, 닫힐 때 페이드 아웃 (display·overlay는 discrete 전환) */
+  .image-zoom {
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  .image-zoom[open] {
+    opacity: 1;
+  }
+
+  .image-zoom::backdrop {
+    transition:
+      background-color 0.2s,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  @starting-style {
+    .image-zoom[open] {
+      opacity: 0;
+    }
+
+    .image-zoom[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image-zoom,
+    .image-zoom::backdrop {
+      transition: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* 확대 창이 열린 동안 뒤 페이지 스크롤을 막는다 */
+  html:has(#image-zoom[open]) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  // 상수·타입
+  const ZOOMABLE = ".prose img";
+
+  // DOM 참조
+  const dialog = document.getElementById("image-zoom");
+  const zoomed = dialog?.querySelector("img");
+
+  // 함수
+  const open = (img: HTMLImageElement) => {
+    if (
+      !(dialog instanceof HTMLDialogElement) ||
+      !(zoomed instanceof HTMLImageElement)
+    ) {
+      return;
+    }
+    zoomed.src = img.currentSrc || img.src;
+    zoomed.alt = img.alt;
+    dialog.showModal();
+  };
+
+  // 이벤트 연결
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const img = event.target.closest(ZOOMABLE);
+    // 링크로 감싼 이미지는 링크 이동을 그대로 둔다
+    if (!(img instanceof HTMLImageElement) || img.closest("a")) return;
+    open(img);
+  });
+
+  // 배경이나 확대된 이미지를 누르면 닫는다 (ESC는 dialog 기본 동작)
+  if (dialog instanceof HTMLDialogElement) {
+    dialog.addEventListener("click", () => dialog.close());
+  }
+</script>
