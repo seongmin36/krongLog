@@ -19,18 +19,8 @@ import { Icon } from "astro-icon/components";
 </dialog>
 
 <style>
-  /* 열릴 때 페이드 인, 닫힐 때 페이드 아웃 (display·overlay는 discrete 전환) */
-  .image-zoom {
-    opacity: 0;
-    transition:
-      opacity 0.2s,
-      overlay 0.2s allow-discrete,
-      display 0.2s allow-discrete;
-  }
-
   /* flex는 열린 상태에만 줘서 닫힌 dialog는 display none을 유지한다 */
   .image-zoom[open] {
-    opacity: 1;
     display: flex;
   }
 
@@ -63,30 +53,6 @@ import { Icon } from "astro-icon/components";
   /* 원본보다 작게 보여서 확대할 필요가 없는 이미지는 누르면 바로 닫는다 */
   .image-zoom[data-fit-only] img {
     cursor: zoom-out;
-  }
-
-  .image-zoom::backdrop {
-    transition:
-      background-color 0.2s,
-      overlay 0.2s allow-discrete,
-      display 0.2s allow-discrete;
-  }
-
-  @starting-style {
-    .image-zoom[open] {
-      opacity: 0;
-    }
-
-    .image-zoom[open]::backdrop {
-      background-color: transparent;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .image-zoom,
-    .image-zoom::backdrop {
-      transition: none;
-    }
   }
 </style>
 
