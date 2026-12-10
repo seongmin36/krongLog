@@ -84,7 +84,12 @@
 
 /* 본문 이미지 */
 .prose img {
-  @apply rounded-lg border border-gray-200 dark:border-gray-700;
+  @apply cursor-zoom-in rounded-lg border border-gray-200 dark:border-gray-700;
+}
+
+/* 링크로 감싼 이미지는 확대 대신 링크 이동 커서 */
+.prose a img {
+  @apply cursor-pointer;
 }
 
 /* 이미지 캡션 */
