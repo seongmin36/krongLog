@@ -1,0 +1,35 @@
+name: Label Doc Issue
+
+# 📄 문서 작성 템플릿의 "문서 종류" 선택값에 맞춰 라벨을 붙입니다.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    if: contains(github.event.issue.body, '### 문서 종류')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const LABELS = {
+              "블로그 글": "post",
+              "아카이브 글": "archive",
+              "문서 파일": "📃 docs",
+            };
+
+            const match = context.payload.issue.body.match(/### 문서 종류\s+(.+)/);
+            if (!match) return;
+
+            const kind = Object.keys(LABELS).find((key) => match[1].includes(key));
+            if (!kind) return;
+
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: context.issue.number,
+              labels: [LABELS[kind]],
+            });
