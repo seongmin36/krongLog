@@ -1,0 +1,42 @@
+name: "🗂️ 아카이브 작성"
+description: "아카이브(짧은 글) 작성, 수정 요청"
+title: "[Docs] "
+labels: ["archive"]
+body:
+  - type: dropdown
+    id: archive-type
+    attributes:
+      label: "작업 유형"
+      options:
+        - "✍️ 새 아카이브 작성"
+        - "🔧 기존 아카이브 수정"
+        - "🗑️ 아카이브 삭제"
+    validations:
+      required: true
+
+  - type: input
+    id: archive-title
+    attributes:
+      label: "제목 (또는 예정 제목)"
+      placeholder: "예: Astro is:inline 정리"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: archive-tag
+    attributes:
+      label: "첫 태그"
+      description: "목록 필터 칩에 노출되는 태그입니다. (docs/templates/archive-template.md)"
+      options:
+        - "배움일기"
+        - "알고리즘"
+        - "코딩테스트"
+        - "회고"
+        - "TIL"
+        - "사용후기"
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: "작업 개요"
+      placeholder: "예: 10월 말~11월 초에 배운 내용을 TIL 3편으로 정리"

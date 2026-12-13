@@ -1,0 +1,21 @@
+name: "📃 문서 수정"
+description: "README, 컨벤션, AI 가이드 등 블로그 글이 아닌 문서 작성·수정 요청"
+title: "[Docs] "
+labels: ["📃 docs"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: "대상 문서"
+      placeholder: "예: README.md, docs/conventions/file-structure.md"
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: "작업 개요"
+      description: "무엇을 추가하거나 고치려는지 설명해주세요."
+      placeholder: "예: README에 글 작성 흐름(formatter → editor → writing:check) 추가"
+    validations:
+      required: true

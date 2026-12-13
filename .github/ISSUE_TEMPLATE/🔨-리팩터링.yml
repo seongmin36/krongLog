@@ -1,0 +1,26 @@
+name: "🔨 리팩터링"
+description: "동작은 그대로 두고 코드 구조, 버전 업그레이드 등을 개선하는 작업"
+title: "[Refactor] "
+labels: ["🔨 refactor"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "지금 구조의 문제는 무엇인가요?"
+      placeholder: "예: 태그 필터링 로직이 페이지마다 중복되어 있습니다."
+    validations:
+      required: true
+
+  - type: textarea
+    id: plan
+    attributes:
+      label: "어떻게 바꾸려고 하나요?"
+      placeholder: "예: src/lib/post-tags.ts로 모으고 페이지에서는 불러다 쓰기"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: "영향 범위 (선택)"
+      placeholder: "예: /blogs, /archive 목록 페이지"
