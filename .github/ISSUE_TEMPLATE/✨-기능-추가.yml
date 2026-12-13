@@ -1,7 +1,7 @@
 name: "✨ 기능 추가"
 description: "블로그에 새로운 기능 추가 요청"
 title: "[Feature] "
-labels: ["feature"]
+labels: ["✨ feature"]
 body:
   - type: textarea
     id: problem

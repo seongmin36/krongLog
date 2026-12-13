@@ -1,7 +1,7 @@
-name: "📄 문서 생성"
+name: "📄 블로그 글 작성"
 description: "블로그 글 작성, 수정, 보완 요청"
 title: "[Docs] "
-labels: ["docs"]
+labels: ["post"]
 body:
   - type: dropdown
     id: doc-type
