@@ -1,0 +1,25 @@
+name: "⚙️ 설정 / 배포"
+description: "개발 환경, CI, 린트, 패키지, Vercel 배포 관련 작업"
+title: "[Chore] "
+labels: ["⚙ setting"]
+body:
+  - type: dropdown
+    id: chore-type
+    attributes:
+      label: "작업 유형"
+      description: "배포 관련이면 이슈 생성 후 🌏 deploy 라벨을 추가해주세요."
+      options:
+        - "🛠️ 개발 환경 / 린트 / 포맷"
+        - "🤖 CI / GitHub Actions"
+        - "📦 패키지 / 버전"
+        - "🌏 Vercel 배포"
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: "작업 개요"
+      placeholder: "예: 로컬과 CI의 pnpm 버전이 달라 lockfile이 바뀌는 문제를 packageManager로 고정"
+    validations:
+      required: true

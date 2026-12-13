@@ -1,0 +1,41 @@
+name: "🐞 버그 제보"
+description: "블로그에서 의도와 다르게 동작하는 부분 제보"
+title: "[Bug] "
+labels: ["🐞 bug"]
+body:
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: "어떤 문제가 있나요?"
+      placeholder: "예: 다크 모드에서 코드 블록 줄 번호가 보이지 않습니다."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: "재현 방법"
+      placeholder: |
+        1. /blogs 페이지로 이동
+        2. 다크 모드로 전환
+        3. 아무 글이나 열어 코드 블록 확인
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "기대한 동작"
+      placeholder: "예: 줄 번호가 본문 색과 구분되어 보여야 합니다."
+
+  - type: input
+    id: environment
+    attributes:
+      label: "환경 (선택)"
+      placeholder: "예: macOS 15 / Chrome 140, Windows 11 / Edge"
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: "스크린샷 (선택)"
+      description: "문제가 보이는 화면을 첨부해주세요."
