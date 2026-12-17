@@ -43,6 +43,11 @@ html {
   --color-chip-count-active: rgba(255, 255, 255, 0.7);
   --color-latest-badge-surface: #eaf2f4;
 
+  /* 홈 아카이브 빨랫줄 (선 · 집게 하이라이트) */
+  --color-clothesline: rgba(27, 27, 27, 0.25);
+  --color-clothesline-dark: rgba(255, 255, 255, 0.25);
+  --color-clothesline-clip-highlight: rgba(255, 255, 255, 0.6);
+
   /* 검색바 (Figma: 라이트/다크 기본·활성화) */
   --color-search-surface: #fafafa;
   --color-search-surface-dark: #2b2c2e;
