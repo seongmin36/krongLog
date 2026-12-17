@@ -50,6 +50,9 @@
 | `--color-primary-surface-dark` | `rgba(240,168,184,0.12)` | 활성 항목 배경(다크)          |
 | `--color-chip-count-active`    | `rgba(255,255,255,0.7)`  | 활성 칩 개수 텍스트(라이트)   |
 | `--color-latest-badge-surface` | `#eaf2f4`                | 홈 대표글 LATEST 배지 배경    |
+| `--color-clothesline`          | `rgba(27,27,27,0.25)`    | 홈 아카이브 빨랫줄 선·비활성 점(라이트) |
+| `--color-clothesline-dark`     | `rgba(255,255,255,0.25)` | 홈 아카이브 빨랫줄 선·비활성 점(다크) |
+| `--color-clothesline-clip-highlight` | `rgba(255,255,255,0.6)` | 빨랫줄 집게 하이라이트 |
 
 ### 검색바
 
