@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import ArchiveRow from "@/components/archive/ArchiveRow.astro";
+import ArchiveCard from "@/components/archive/ArchiveCard.astro";
 import { archiveIndexPath } from "@/lib/blog-url";
 import type { ArchiveEntry } from "@/lib/archive";
 
@@ -14,20 +14,38 @@ const { entries } = Astro.props;
 
 {
   entries.length > 0 && (
-    <section aria-labelledby="home-archive-title" class="pt-14 lg:pt-20">
-      <div class="flex items-end justify-between gap-4">
-        <h2
-          id="home-archive-title"
-          class="text-muted-alpha dark:text-muted-dark font-mono text-[13px] tracking-[0.14em] uppercase"
-        >
-          아카이브
-        </h2>
+    <section
+      aria-labelledby="home-archive-title"
+      class="pt-14 lg:pt-20"
+      data-home-archive
+    >
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+          <p class="font-mono text-[13px]">
+            <span class="text-primary dark:text-dark-text">~/archive</span>
+            <span class="text-muted-alpha dark:text-muted-dark">
+              {` $ tail -n ${entries.length}`}
+            </span>
+          </p>
+          <h2
+            id="home-archive-title"
+            class="text-[26px] leading-[1.35] font-extrabold tracking-[-0.03em] sm:text-4xl"
+          >
+            <span class="text-dark block dark:text-gray-50">
+              이런 글들은 어때요?
+            </span>
+            <span class="text-muted-alpha dark:text-muted-dark block">
+              짧게 모아본 흥미로운 이야기들
+            </span>
+          </h2>
+        </div>
+
         <a
           href={archiveIndexPath()}
-          class="group text-description hover:text-primary dark:text-dark-description dark:hover:text-dark-text inline-flex items-center gap-1.5 text-sm font-bold transition-colors duration-200"
+          class="group text-dark/80 hover:text-primary dark:hover:text-dark-text inline-flex items-center gap-1.5 self-start text-sm font-semibold transition-colors duration-200 sm:shrink-0 sm:self-auto dark:text-gray-50/80"
           data-astro-prefetch
         >
-          전체 보기
+          끄적임 더 보기
           <Icon
             name="lucide:arrow-right"
             class="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -36,11 +54,411 @@ const { entries } = Astro.props;
         </a>
       </div>
 
-      <div class="border-border dark:border-border-dark mt-4 border-t">
-        {entries.map((entry) => (
-          <ArchiveRow entry={entry} />
+      {/* 카드가 1개면 넘길 것이 없으니 자리만 남기고 숨김 */}
+      <p
+        class:list={[
+          "text-muted-alpha dark:text-muted-dark flex items-center justify-center gap-2 pt-10 text-[12.5px]",
+          entries.length <= 1 && "invisible",
+        ]}
+      >
+        <Icon name="lucide:chevron-left" class="size-3.5" aria-hidden="true" />
+        옆으로 끌어서 넘겨보세요
+        <Icon name="lucide:chevron-right" class="size-3.5" aria-hidden="true" />
+      </p>
+
+      <div
+        class="relative -mx-4 mt-3 flex items-start overflow-x-auto sm:-mx-6"
+        data-archive-track
+      >
+        {entries.map((entry, index) => (
+          <div data-archive-slot data-active={index === 0 ? "" : undefined}>
+            <span class="slot-line" aria-hidden="true" />
+            <span class="slot-clip" aria-hidden="true" />
+            <div class="archive-card-wrap px-4 pt-4.5">
+              <ArchiveCard entry={entry} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex justify-center gap-1.5" data-archive-dots>
+        {entries.map((_, index) => (
+          <button
+            type="button"
+            class="archive-dot"
+            aria-label={`${index + 1}번째 끄적임`}
+            aria-current={index === 0 ? "true" : undefined}
+            data-archive-dot
+          />
         ))}
       </div>
     </section>
   )
 }
+
+<style>
+  /* 빨랫줄 트랙: 스크롤바를 숨기고, 슬롯이 트랙 가운데에 맞춰 멈춘다 */
+  [data-archive-track] {
+    --gutter: 1rem;
+    --slot-w: min(340px, 80vw);
+    padding-inline: calc(50% + var(--gutter) - var(--slot-w) / 2);
+    padding-top: 0.5rem;
+    padding-bottom: 2.5rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  @media (min-width: 640px) {
+    [data-archive-track] {
+      --gutter: 1.5rem;
+    }
+  }
+
+  [data-archive-track]::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 드래그 중과 놓은 뒤 카드가 가운데로 가는 동안에는 스냅을 멈춘다 */
+  [data-archive-track][data-snap-paused] {
+    scroll-snap-type: none;
+  }
+
+  /* 마우스 버튼을 누르고 있는 동안만 잡은 손 커서를 보인다 */
+  [data-archive-track][data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /* 드래그 중에는 카드가 포인터를 받지 않게 해, 링크 커서 대신 잡은 손 커서가 보이게 한다 */
+  [data-archive-track][data-dragging] .archive-card-wrap {
+    pointer-events: none;
+  }
+
+  [data-archive-slot] {
+    position: relative;
+    flex: 0 0 var(--slot-w);
+    scroll-snap-align: center;
+  }
+
+  /* 슬롯을 이어 붙이면 한 줄의 빨랫줄이 된다 */
+  .slot-line {
+    position: absolute;
+    top: 12px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--color-clothesline);
+  }
+
+  :global(.dark) .slot-line {
+    background: var(--color-clothesline-dark);
+  }
+
+  /* 집게: 위쪽 가운데에서 카드를 물고 있다 */
+  .slot-clip {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    z-index: 1;
+    width: 11px;
+    height: 24px;
+    transform: translateX(-50%);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-dark) 70%, transparent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-dark) 25%, transparent);
+    transition: background-color 0.3s ease;
+  }
+
+  .slot-clip::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 3px;
+    width: 5px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-clothesline-clip-highlight);
+  }
+
+  :global(.dark) .slot-clip {
+    background: color-mix(
+      in srgb,
+      var(--color-dark-description) 70%,
+      transparent
+    );
+  }
+
+  [data-archive-slot][data-active] .slot-clip {
+    background: var(--color-primary);
+  }
+
+  :global(.dark) [data-archive-slot][data-active] .slot-clip {
+    background: var(--color-dark-text);
+  }
+
+  /* 활성 카드만 선명하고, 나머지는 살짝 흐리게 */
+  .archive-card-wrap {
+    transition:
+      opacity 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  [data-archive-slot]:not([data-active]) .archive-card-wrap {
+    opacity: 0.55;
+    filter: blur(0.3px);
+  }
+
+  /* 점: 활성 점만 길게 늘어난다. 터치 영역은 ::before로 넓힌다 */
+  .archive-dot {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-clothesline);
+    transition:
+      width 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .archive-dot::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .archive-dot[aria-current="true"] {
+    width: 28px;
+    background: var(--color-primary);
+  }
+
+  .archive-dot:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  :global(.dark) .archive-dot {
+    background: var(--color-clothesline-dark);
+  }
+
+  :global(.dark) .archive-dot[aria-current="true"] {
+    background: var(--color-dark-text);
+  }
+
+  :global(.dark) .archive-dot:focus-visible {
+    outline-color: var(--color-dark-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .archive-card-wrap,
+    .slot-clip,
+    .archive-dot {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const DRAG_THRESHOLD = 5;
+  /** 이 시간(ms) 동안 scroll 이벤트가 없으면 점 이동이 끝난 것으로 본다 */
+  const SCROLL_SETTLE_MS = 120;
+  /** 마우스로 이만큼(px) 끌면 반 칸을 못 넘겨도 다음 카드로 넘긴다 */
+  const FLICK_DISTANCE = 40;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function init(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>("[data-archive-track]");
+    const slots = [
+      ...root.querySelectorAll<HTMLElement>("[data-archive-slot]"),
+    ];
+    const dots = [
+      ...root.querySelectorAll<HTMLButtonElement>("[data-archive-dot]"),
+    ];
+    if (!track || slots.length === 0) return;
+
+    let activeIndex = Math.max(
+      0,
+      slots.findIndex((slot) => slot.hasAttribute("data-active")),
+    );
+    let rafId = 0;
+    // 점으로 이동하는 동안 활성 카드·점이 중간 번호를 거치지 않게 목표 번호를 고정한다
+    let locked = false;
+    let settleTimer = 0;
+    let drag: {
+      startX: number;
+      startScroll: number;
+      startIndex: number;
+      moved: boolean;
+    } | null = null;
+    // 드래그로 넘긴 뒤 뒤따르는 링크 클릭 한 번을 막는다
+    let suppressClick = false;
+
+    /** 트랙 중앙에 가장 가까운 슬롯 번호 */
+    function nearestIndex(): number {
+      const center = track!.scrollLeft + track!.clientWidth / 2;
+      let best = 0;
+      let bestDistance = Infinity;
+      slots.forEach((slot, index) => {
+        const distance = Math.abs(
+          slot.offsetLeft + slot.offsetWidth / 2 - center,
+        );
+        if (distance < bestDistance) {
+          best = index;
+          bestDistance = distance;
+        }
+      });
+      return best;
+    }
+
+    /** 슬롯을 트랙 가운데에 두는 scrollLeft 값 */
+    function slotLeft(index: number): number {
+      const slot = slots[index];
+      return slot.offsetLeft - (track!.clientWidth - slot.offsetWidth) / 2;
+    }
+
+    /** 움직임 줄이기 설정이면 즉시 이동 */
+    function behavior(): ScrollBehavior {
+      return reducedMotion.matches ? "auto" : "smooth";
+    }
+
+    // 렌더 (상태 → DOM)
+    function render() {
+      slots.forEach((slot, index) => {
+        if (index === activeIndex) slot.setAttribute("data-active", "");
+        else slot.removeAttribute("data-active");
+      });
+      dots.forEach((dot, index) => {
+        if (index === activeIndex) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    }
+
+    // 액션
+    function goTo(index: number) {
+      const target = Math.min(Math.max(index, 0), slots.length - 1);
+      const left = slotLeft(target);
+      activeIndex = target;
+      render();
+      // 이미 그 위치면 scroll 이벤트가 오지 않으므로 고정하지 않는다
+      locked = Math.abs(track!.scrollLeft - left) > 1;
+      track!.scrollTo({ left, behavior: behavior() });
+    }
+
+    function unlock() {
+      locked = false;
+      window.clearTimeout(settleTimer);
+      track!.removeAttribute("data-snap-paused");
+    }
+
+    function syncActive() {
+      const index = nearestIndex();
+      if (index === activeIndex) return;
+      activeIndex = index;
+      render();
+    }
+
+    function onScroll() {
+      if (locked) {
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+          unlock();
+          syncActive();
+        }, SCROLL_SETTLE_MS);
+        return;
+      }
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        syncActive();
+      });
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      unlock();
+      drag = {
+        startX: event.clientX,
+        startScroll: track!.scrollLeft,
+        startIndex: activeIndex,
+        moved: false,
+      };
+    }
+
+    function onPointerMove(event: PointerEvent) {
+      if (!drag) return;
+      // 트랙 밖에서 버튼을 떼 pointerup을 놓친 경우
+      // 놓은 것과 같게 처리해 스냅·커서가 드래그 상태로 남지 않게 한다
+      if (event.buttons === 0) {
+        onPointerUp();
+        return;
+      }
+      const dx = event.clientX - drag.startX;
+      if (!drag.moved) {
+        if (Math.abs(dx) <= DRAG_THRESHOLD) return;
+        drag.moved = true;
+        track!.setAttribute("data-dragging", "");
+        track!.setAttribute("data-snap-paused", "");
+        track!.setPointerCapture(event.pointerId);
+      }
+      track!.scrollLeft = drag.startScroll - dx;
+    }
+
+    function onPointerUp() {
+      if (!drag) return;
+      const { moved, startScroll, startIndex } = drag;
+      drag = null;
+      if (!moved) return;
+
+      // 커서·카드 포인터는 놓는 즉시 되돌리고, 스냅만 이동이 끝난 뒤(unlock)에 켠다
+      track!.removeAttribute("data-dragging");
+      suppressClick = true;
+      // 뒤따르는 click이 지나간 뒤에는 막지 않도록 한 틱 뒤에 푼다
+      setTimeout(() => {
+        suppressClick = false;
+      }, 0);
+      // 반 칸을 못 넘겨도 FLICK_DISTANCE 이상 끌었으면 드래그한 방향으로 한 칸 넘긴다
+      const delta = track!.scrollLeft - startScroll;
+      let target = nearestIndex();
+      if (target === startIndex && Math.abs(delta) > FLICK_DISTANCE) {
+        target += Math.sign(delta);
+      }
+      // 스냅을 바로 켜면 그 자리에서 순간 이동하므로 goTo 이동이 끝날 때까지 꺼 둔다
+      goTo(target);
+      if (!locked) unlock();
+    }
+
+    function onClickCapture(event: MouseEvent) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    // 이벤트 연결
+    dots.forEach((dot, index) =>
+      dot.addEventListener("click", () => goTo(index)),
+    );
+    track.addEventListener("scroll", onScroll, { passive: true });
+    track.addEventListener("pointerdown", onPointerDown);
+    track.addEventListener("pointermove", onPointerMove);
+    track.addEventListener("pointerup", onPointerUp);
+    track.addEventListener("pointercancel", onPointerUp);
+    track.addEventListener("click", onClickCapture, true);
+    track.addEventListener("dragstart", (event) => event.preventDefault());
+    slots.forEach((slot, index) =>
+      slot.addEventListener("focusin", (event) => {
+        // 키보드로 포커스가 갔을 때만 해당 슬롯으로 옮긴다 (마우스 클릭·드래그와 겹치지 않게)
+        if (drag || !(event.target as HTMLElement).matches(":focus-visible")) {
+          return;
+        }
+        goTo(index);
+      }),
+    );
+    window.addEventListener("resize", syncActive);
+
+    // 초기 실행
+    render();
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-home-archive]");
+  if (root) init(root);
+</script>
