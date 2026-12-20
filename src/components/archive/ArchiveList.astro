@@ -314,8 +314,7 @@ const moreButtonClass =
     /** 상세에서 뒤로 왔을 때 불러온 묶음 수와 스크롤 위치를 복원 */
     async function restoreState() {
       const navigation = performance.getEntriesByType("navigation")[0] as
-        | PerformanceNavigationTiming
-        | undefined;
+        PerformanceNavigationTiming | undefined;
       if (navigation?.type !== "back_forward") return;
 
       let saved: SavedState | null = null;

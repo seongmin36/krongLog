@@ -4,4 +4,17 @@ allowBuilds:
   sharp: true
 
 overrides:
-  vite: ^8
+  # 부모: @tailwindcss/typography@0.5.20 (dependencies), 요구 범위: postcss-selector-parser 6.0.10 (정확 지정)
+  # 이유: GHSA-rj75-hqrm-r3gf (<6.1.5, moderate) 해소. 이 항목을 빼면 pnpm audit에 moderate 1건이 다시 나옴
+  "postcss-selector-parser@<6.1.5": "^6.1.5"
+  # 부모: @mapbox/node-pre-gyp@2.0.3 (tar ^7.4.0), 부모 범위를 벗어난 강제 (부모 한정 override)
+  # 이유: node-tar 7.x 잔여 high 19건은 tar >=8.0.x에서만 수정됨. @vercel/nft 1.11.23 -> node-pre-gyp 경로
+  # 안전 판단: node-pre-gyp는 tar.create(lib/package.js), tar.extract(lib/install.js, lib/testpackage.js)만 사용. tar 8은 require 조건 CJS 빌드와 extract/create 제공을 확인함
+  "@mapbox/node-pre-gyp>tar": "^8"
+  # 부모: css-select@6.0.0 (svgo 4.1.0 경유, css-what ^7.0.0 요구), 부모 범위를 벗어난 강제 (부모 한정 override)
+  # 이유: css-select 쪽 css-what 7.0.0 복사본의 moderate 3건 (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff) 해소
+  # 안전 판단: css-select 6은 ESM(type: module)이라 css-what 8.0.0 ESM 전용 변경과 충돌하지 않음. dist SVG 산출물 동일로 검증
+  "css-select>css-what": "^8.1.0"
+  # 부모: svgo@4.1.0 (astro 경유, css-what ^7.0.0 직접 요구), 부모 범위를 벗어난 강제 (부모 한정 override)
+  # 이유: svgo 자체가 쓰는 css-what 7.0.0의 moderate 3건 해소. css-what 8.0.0은 ESM 전용 (BREAKING, 8.0.0 릴리스 노트)이며 svgo 4.1.0은 ESM import
+  "svgo>css-what": "^8.1.0"
