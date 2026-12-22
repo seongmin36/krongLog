@@ -34,7 +34,7 @@ pnpm writing:check # 글의 해요체·금지어·옛 공식 검사 (인자: 파
 
 **태그 (`tags`):** 포스트당 **2~3개**, **큰 규모 → 구체적 주제** 순. 일반 글 예: `["Backend", "Nest.js", "TypeORM"]`. leetcode 주간 회고는 첫 태그 `알고리즘` 고정 후 핵심 개념 (`["알고리즘", "Hash", "DP"]` 등). 상세 규칙은 `docs/templates/blog-template.md`, `docs/templates/algorithm-post-template.md` 참고.
 
-**디렉터리 구조 (`src/`):** `pages/`(라우트, 데이터 조합만) · `layouts/`(`BaseLayout`, `partials/`에 Header·NavLink) · `components/{home,blog,archive,about,resume}/`(화면별 UI) · `components/mdx/`(MDX 본문에서 import하는 CodeBlock·LinkCard·GithubCard·Video) · `components/ui/`(범용 부품) · `lib/`(순수 함수) · `styles/`. 새 파일 위치와 역할 분리 기준은 `docs/conventions/file-structure.md`를 따릅니다.
+**디렉터리 구조 (`src/`):** `pages/`(라우트, 데이터 조합만) · `layouts/`(`BaseLayout`, `partials/`에 Header·NavLink) · `components/{home,blog,archive,about,resume}/`(화면별 UI) · `components/mdx/`(MDX 본문에서 import하는 CodeBlock·LinkCard·GithubCard·Video·Details) · `components/ui/`(범용 부품) · `lib/`(순수 함수) · `styles/`. 새 파일 위치와 역할 분리 기준은 `docs/conventions/file-structure.md`를 따릅니다.
 
 **라우팅:**
 - `/` → 홈 (최근 포스트)

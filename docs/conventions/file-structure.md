@@ -47,7 +47,7 @@ const posts = await getCollection("post");
 | 홈 화면 조각 | `src/components/home/` |
 | 블로그 페이지 UI | `src/components/blog/` |
 | 아카이브 페이지 UI | `src/components/archive/` |
-| MDX 본문에서 import하는 컴포넌트 | `src/components/mdx/` (CodeBlock, LinkCard, GithubCard, Video, `github/`) |
+| MDX 본문에서 import하는 컴포넌트 | `src/components/mdx/` (CodeBlock, LinkCard, GithubCard, Video, Details, `github/`) |
 | 여러 곳에서 쓰는 범용 UI 부품 | `src/components/ui/` (Tag, Tooltip, Pagination, ThemeToggle, AppIcons) |
 | 순수 함수·상수·경로 | `src/lib/` |
 | 전역 스타일·토큰 | `src/styles/global.css` |
