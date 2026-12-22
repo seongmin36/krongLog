@@ -10,6 +10,7 @@ import { PAGE_SIZE, ROW_THUMB_IMAGE } from "@/lib/blog.ts";
 import Pagination from "@/components/ui/Pagination.astro";
 import "@/styles/chip.css";
 import "@/styles/posts-page.css";
+import "@/styles/reveal.css";
 import "@/styles/view-transitions.css";
 
 interface Props {
@@ -170,6 +171,7 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
   type SubTagEntry = [string, number];
 
   const SEARCH_DEBOUNCE_MS = 150;
+  const REVEAL_STEP_MS = 50;
 
   const searchInput = document.getElementById(
     "post-search",
@@ -289,8 +291,8 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     categoryList.replaceChildren();
 
     const allLi = document.createElement("li");
-    allLi.style.setProperty("--i", "0");
-    if (animate) allLi.classList.add("sidebar-item-enter");
+    allLi.style.setProperty("--reveal-delay", "0ms");
+    if (animate) allLi.classList.add("reveal");
     const allButton = document.createElement("button");
     allButton.className = "sidebar-item sidebar-item-active";
     allButton.dataset.sidebar = "";
@@ -302,8 +304,11 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
 
     entries.forEach(([tag, count], index) => {
       const li = document.createElement("li");
-      li.style.setProperty("--i", String(index + 1));
-      if (animate) li.classList.add("sidebar-item-enter");
+      li.style.setProperty(
+        "--reveal-delay",
+        `${(index + 1) * REVEAL_STEP_MS}ms`,
+      );
+      if (animate) li.classList.add("reveal");
       const button = document.createElement("button");
       button.className = "sidebar-item";
       button.dataset.sidebar = tag;
@@ -382,12 +387,12 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     rows.forEach((row) => applyHighlight(row));
 
     // 목록이 바뀔 때만 보이는 행을 아래에서 차례로 올림. 클래스를 지웠다가 다시 붙여 재생을 처음부터 시작
-    rows.forEach((row) => row.classList.remove("post-row-enter"));
+    rows.forEach((row) => row.classList.remove("reveal"));
     if (animate) {
       void postList.offsetHeight;
       visibleRows.forEach((row, index) => {
-        row.style.setProperty("--i", String(index));
-        row.classList.add("post-row-enter");
+        row.style.setProperty("--reveal-delay", `${index * REVEAL_STEP_MS}ms`);
+        row.classList.add("reveal");
       });
     }
 

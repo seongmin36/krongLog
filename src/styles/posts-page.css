@@ -2,6 +2,9 @@
   max-width: 1280px;
   margin-inline: auto;
   padding: 4rem 0;
+  /* 전체 글 목록의 등장 거리·시간 (reveal.css 기본값과 다름) */
+  --reveal-distance: 0.5rem;
+  --reveal-duration: 0.5s;
 }
 
 .posts-page[data-url-pending]
@@ -232,23 +235,6 @@
   color: var(--color-muted-dark);
 }
 
-/* 사이드바 항목과 글 행이 아래에서 차례로 올라오며 나타남 (목록이 바뀔 때만 재생) */
-.sidebar-item-enter,
-.post-row-enter {
-  animation: posts-rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 50ms);
-}
-@keyframes posts-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* 포스트 목록 */
 #post-list {
   min-width: 0;
@@ -368,9 +354,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .search-hit,
-  .sidebar-item-enter,
-  .post-row-enter {
+  .search-hit {
     animation: none;
   }
 }
