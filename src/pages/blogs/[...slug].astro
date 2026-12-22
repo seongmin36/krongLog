@@ -4,6 +4,8 @@ import { getCollection, render } from "astro:content";
 import { Image } from "astro:assets";
 import Tag from "@/components/ui/Tag.astro";
 import { formatDotDate } from "@/lib/format-date";
+import { vtName } from "@/lib/view-transition-name";
+import "@/styles/view-transitions.css";
 import Comments from "@/components/blog/Comments.astro";
 import TableOfContents from "@/components/blog/TableOfContents.astro";
 import ImageZoom from "@/components/ui/ImageZoom.astro";
@@ -76,7 +78,10 @@ const ogImage = await getOgImageUrl(image, Astro.site);
     <!-- 히어로 이미지 -->
     {
       image && (
-        <div class="mb-8 overflow-hidden rounded-lg sm:mb-10">
+        <div
+          class="vt-hero mb-8 overflow-hidden rounded-lg sm:mb-10"
+          style={`--vt-name: ${vtName("thumb", post.id)}`}
+        >
           <Image
             src={image}
             alt={title}

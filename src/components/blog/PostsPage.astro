@@ -5,10 +5,12 @@ import { Image } from "astro:assets";
 import placeholderImage from "@/assets/img-default.png";
 import { blogPostPath } from "@/lib/blog-url";
 import { formatDotDate } from "@/lib/format-date";
+import { vtName } from "@/lib/view-transition-name";
 import { PAGE_SIZE, ROW_THUMB_IMAGE } from "@/lib/blog.ts";
 import Pagination from "@/components/ui/Pagination.astro";
 import "@/styles/chip.css";
 import "@/styles/posts-page.css";
+import "@/styles/view-transitions.css";
 
 interface Props {
   posts: CollectionEntry<"post">[];
@@ -122,7 +124,10 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
               <span class="post-date">{formatDotDate(post.data.date)}</span>
               <span class="post-tag">{firstTag}</span>
               <span class="post-title-text">{post.data.title}</span>
-              <span class="post-thumb">
+              <span
+                class="post-thumb vt-hero"
+                style={`--vt-name: ${vtName("thumb", post.id)}`}
+              >
                 <Image
                   src={post.data.image ?? placeholderImage}
                   alt=""
@@ -160,7 +165,11 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
 </div>
 
 <script>
+  import { findHits } from "@/lib/search-highlight";
+
   type SubTagEntry = [string, number];
+
+  const SEARCH_DEBOUNCE_MS = 150;
 
   const searchInput = document.getElementById(
     "post-search",
@@ -184,11 +193,20 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
         updatePagination?: (current: number, total: number) => void;
       })
     | null;
+  const titleOriginals = new Map<Element, string>(
+    Array.from(
+      postList.querySelectorAll(".post-title-text"),
+      (el) => [el, el.textContent ?? ""] as const,
+    ),
+  );
 
   let activeLabel = "";
   let activeSubTag = "";
   let searchQuery = "";
   let currentPage = 1;
+  let searchTimer: number | undefined;
+  // 행 제목별 직전 하이라이트 시작 offset. 같은 자리의 hit은 애니메이션을 다시 돌리지 않음
+  const hitStarts = new WeakMap<Element, Set<number>>();
 
   // URL ↔ 상태
   function readUrl() {
@@ -224,6 +242,15 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     else history.replaceState(null, "", next);
   }
 
+  // 대기 중인 검색어를 상태에만 반영하고 타이머를 끔. 렌더는 호출한 액션이 담당
+  function takePendingSearch() {
+    if (searchTimer === undefined) return;
+    window.clearTimeout(searchTimer);
+    searchTimer = undefined;
+    searchQuery = searchInput.value;
+    currentPage = 1;
+  }
+
   // 렌더 (상태 → DOM)
   function syncChips() {
     chips.forEach((chip) => {
@@ -254,7 +281,7 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     return count;
   }
 
-  function renderCategoryList(label: string) {
+  function renderCategoryList(label: string, animate = false) {
     const entries: SubTagEntry[] =
       label === "" ? topTags : (subTagsByLabel[label] ?? []);
     const allCount = labelPostCount(label);
@@ -262,6 +289,8 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     categoryList.replaceChildren();
 
     const allLi = document.createElement("li");
+    allLi.style.setProperty("--i", "0");
+    if (animate) allLi.classList.add("sidebar-item-enter");
     const allButton = document.createElement("button");
     allButton.className = "sidebar-item sidebar-item-active";
     allButton.dataset.sidebar = "";
@@ -271,8 +300,10 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     allLi.appendChild(allButton);
     categoryList.appendChild(allLi);
 
-    entries.forEach(([tag, count]) => {
+    entries.forEach(([tag, count], index) => {
       const li = document.createElement("li");
+      li.style.setProperty("--i", String(index + 1));
+      if (animate) li.classList.add("sidebar-item-enter");
       const button = document.createElement("button");
       button.className = "sidebar-item";
       button.dataset.sidebar = tag;
@@ -284,7 +315,46 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     });
   }
 
-  function filter() {
+  // 검색어 하이라이트. 숨겨진 행은 원문으로 되돌림
+  function applyHighlight(row: HTMLAnchorElement) {
+    const title = row.querySelector<HTMLElement>(".post-title-text");
+    if (!title) return;
+    const original = titleOriginals.get(title) ?? "";
+    const hits = row.hidden ? [] : findHits(original, searchQuery);
+
+    if (hits.length === 0) {
+      title.textContent = original;
+      hitStarts.delete(title);
+      return;
+    }
+
+    const prevStarts = hitStarts.get(title) ?? new Set<number>();
+    const nextStarts = new Set<number>();
+    const nodes: Node[] = [];
+    let cursor = 0;
+
+    hits.forEach(([start, end]) => {
+      if (start > cursor) {
+        nodes.push(document.createTextNode(original.slice(cursor, start)));
+      }
+      const mark = document.createElement("mark");
+      mark.className = prevStarts.has(start)
+        ? "search-hit search-hit-settled"
+        : "search-hit";
+      mark.textContent = original.slice(start, end);
+      nodes.push(mark);
+      nextStarts.add(start);
+      cursor = end;
+    });
+
+    if (cursor < original.length) {
+      nodes.push(document.createTextNode(original.slice(cursor)));
+    }
+    title.replaceChildren(...nodes);
+    hitStarts.set(title, nextStarts);
+  }
+
+  function filter(animate = false) {
     const rows = postList.querySelectorAll<HTMLAnchorElement>(".post-row");
     const matched: HTMLAnchorElement[] = [];
 
@@ -303,38 +373,52 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     currentPage = Math.min(currentPage, totalPages);
 
     const start = (currentPage - 1) * PAGE_SIZE;
-    const visiblePage = new Set(matched.slice(start, start + PAGE_SIZE));
+    const visibleRows = matched.slice(start, start + PAGE_SIZE);
+    const visiblePage = new Set(visibleRows);
 
     rows.forEach((row) => {
       row.hidden = !visiblePage.has(row);
     });
+    rows.forEach((row) => applyHighlight(row));
+
+    // 목록이 바뀔 때만 보이는 행을 아래에서 차례로 올림. 클래스를 지웠다가 다시 붙여 재생을 처음부터 시작
+    rows.forEach((row) => row.classList.remove("post-row-enter"));
+    if (animate) {
+      void postList.offsetHeight;
+      visibleRows.forEach((row, index) => {
+        row.style.setProperty("--i", String(index));
+        row.classList.add("post-row-enter");
+      });
+    }
 
     emptyMsg.hidden = matched.length > 0;
     paginationEl?.updatePagination?.(currentPage, totalPages);
   }
 
-  function applyState() {
+  function applyState(animate = false) {
     syncChips();
-    renderCategoryList(activeLabel);
+    renderCategoryList(activeLabel, animate);
     syncSidebar();
     searchInput.value = searchQuery;
-    filter();
+    filter(animate);
   }
 
   // 액션 (상태 변경 → 렌더 → URL 기록)
   function setLabel(label: string) {
+    takePendingSearch();
     activeLabel = label;
     activeSubTag = "";
     currentPage = 1;
-    applyState();
+    applyState(true);
     writeUrl("push");
   }
 
   function setSubTag(tag: string) {
+    takePendingSearch();
     activeSubTag = tag;
     currentPage = 1;
     syncSidebar();
-    filter();
+    filter(true);
     writeUrl("push");
   }
 
@@ -343,18 +427,24 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
     chip.addEventListener("click", () => setLabel(chip.dataset.chip ?? "")),
   );
   searchInput.addEventListener("input", () => {
-    searchQuery = searchInput.value;
-    currentPage = 1;
-    filter();
-    writeUrl("replace");
+    // 한글을 조합하는 중간 글자에서 결과가 깜빡이거나 하이라이트가 다시 그어지지 않도록, 입력이 멈춘 뒤에만 반영
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      searchTimer = undefined;
+      searchQuery = searchInput.value;
+      currentPage = 1;
+      filter();
+      writeUrl("replace");
+    }, SEARCH_DEBOUNCE_MS);
   });
 
   paginationEl?.addEventListener("paginate", (e) => {
     const { direction } = (e as CustomEvent<{ direction: "prev" | "next" }>)
       .detail;
+    takePendingSearch();
     currentPage =
       direction === "prev" ? Math.max(1, currentPage - 1) : currentPage + 1;
-    filter();
+    filter(true);
     writeUrl("push");
   });
 
@@ -366,6 +456,7 @@ const { posts, topTags, subTagsByLabel } = Astro.props;
   });
 
   window.addEventListener("popstate", () => {
+    takePendingSearch();
     readUrl();
     applyState();
   });

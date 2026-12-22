@@ -1,0 +1,28 @@
+/* 문서 간 전환: 목록 썸네일 → 글 상단 이미지. /blogs와 글 상세에서만 import */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+.vt-hero {
+  view-transition-name: var(--vt-name);
+  view-transition-class: vt-hero;
+}
+
+::view-transition-group(.vt-hero) {
+  overflow: clip;
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(.vt-hero),
+::view-transition-new(.vt-hero) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
