@@ -55,6 +55,7 @@ pnpm writing:check # 글의 해요체·금지어·옛 공식 검사 (인자: 파
 - 경로 별칭 `@/*`는 `src/*`로 매핑됩니다.
 - 컴포넌트 `<script>`는 상수·타입 → DOM 참조 → 상태 → 함수(헬퍼 → 렌더 → 액션) → 이벤트 연결 → 초기 실행 순서로 작성합니다. 상세 규칙은 `docs/conventions/file-structure.md`의 "스크립트 내부 순서"를 따릅니다.
 - SVG 파일은 SVGR(Vite 플러그인, `astro.config.mjs`)을 통해 React 컴포넌트로 임포트됩니다.
+- 문서 간 View Transition(썸네일 → 글 상단 이미지)은 `/blogs`와 글 상세에만 적용하며, `src/styles/view-transitions.css`를 두 페이지에서만 import해 범위를 정합니다. `global.css`·`BaseLayout`에는 `@view-transition`을 넣지 않습니다.
 
 **SEO**는 `src/types/seo.ts`에 타입이 정의된 props를 통해 `BaseLayout.astro`에서 처리됩니다.
 
