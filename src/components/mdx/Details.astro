@@ -1,0 +1,151 @@
+---
+interface Props {
+  summary: string;
+  open?: boolean;
+}
+
+const { summary, open = false } = Astro.props;
+---
+
+<details open={open} class="mdx-details">
+  <summary class="mdx-details-summary">
+    {summary}
+    <span class="mdx-details-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="mdx-details-body">
+    <slot />
+  </div>
+</details>
+
+<style>
+  /* 항목마다 아래 선, 연속된 묶음의 첫 항목만 위 선 (바로 앞이 Details면 위 선 제거) */
+  .mdx-details {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .mdx-details + .mdx-details {
+    border-top: 0;
+  }
+
+  :global(.dark) .mdx-details {
+    border-color: var(--color-border-dark);
+  }
+
+  .mdx-details-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    color: var(--color-dark);
+    transition: color 0.2s ease;
+  }
+
+  .mdx-details-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mdx-details-summary:hover {
+    color: var(--color-primary);
+  }
+
+  .mdx-details-summary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+
+  :global(.dark) .mdx-details-summary {
+    color: var(--color-dark-description);
+  }
+
+  :global(.dark) .mdx-details-summary:hover {
+    color: var(--color-dark-text);
+  }
+
+  :global(.dark) .mdx-details-summary:focus-visible {
+    outline-color: var(--color-dark-text);
+  }
+
+  /* + 아이콘: 두 선을 CSS로 그리고, 열리면 45도 회전해 ×가 된다 */
+  .mdx-details-icon {
+    position: relative;
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mdx-details-icon::before,
+  .mdx-details-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .mdx-details-icon::before {
+    transform: translateY(-50%);
+  }
+
+  .mdx-details-icon::after {
+    transform: translateY(-50%) rotate(90deg);
+  }
+
+  .mdx-details[open] .mdx-details-icon {
+    transform: rotate(45deg);
+  }
+
+  .mdx-details-body {
+    padding-bottom: 1rem;
+    color: var(--color-description);
+  }
+
+  /* slot으로 들어온 MDX 본문은 이 컴포넌트 스코프 밖이라 :global로 연결 */
+  .mdx-details-body > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  .mdx-details-body > :global(:last-child) {
+    margin-bottom: 0;
+  }
+
+  :global(.dark) .mdx-details-body {
+    color: var(--color-dark-description);
+  }
+
+  /* 펼침·접힘 높이 전환 (interpolate-size + ::details-content 지원 브라우저만) */
+  @supports selector(details::details-content) {
+    .mdx-details {
+      interpolate-size: allow-keywords;
+    }
+
+    .mdx-details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        content-visibility 0.25s allow-discrete;
+    }
+
+    .mdx-details[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mdx-details::details-content {
+      transition: none;
+    }
+
+    .mdx-details-icon {
+      transition: none;
+    }
+  }
+</style>
