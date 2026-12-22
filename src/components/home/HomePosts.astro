@@ -5,6 +5,7 @@ import FeaturedPost from "@/components/blog/FeaturedPost.astro";
 import PostCard from "@/components/blog/PostCard.astro";
 import { blogsIndexPath } from "@/lib/blog-url";
 import "@/styles/chip.css";
+import "@/styles/reveal.css";
 import Tag from "@/components/ui/Tag.astro";
 import type { HomePostData } from "@/lib/blog";
 
@@ -177,6 +178,12 @@ const dataJson = JSON.stringify(data).replace(/</g, "\\u003c");
 <script>
   import type { HomePostData, HomePostImage } from "@/lib/blog";
 
+  /** 스크롤 진입 등장: 같이 들어온 카드끼리의 시차 */
+  const SCROLL_REVEAL_STEP_MS = 90;
+  /** 태그 칩으로 다시 그린 카드: 그려진 순서대로의 시차 */
+  const CHIP_REVEAL_STEP_MS = 50;
+  const REVEAL_MAX_STEP = 5;
+
   const root = document.getElementById("home-posts")!;
   const gridSize = Number(root.dataset.gridSize) || 6;
   const chips = root.querySelectorAll<HTMLButtonElement>("[data-home-chip]");
@@ -196,6 +203,29 @@ const dataJson = JSON.stringify(data).replace(/</g, "\\u003c");
   ) as HomePostData[];
 
   let activeTag = "";
+
+  // 처음 화면에 들어온 카드만 한 번 떠오르게 한다 (태그 필터로 다시 그린 카드는 제외)
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .sort(
+          (a, b) =>
+            a.boundingClientRect.top - b.boundingClientRect.top ||
+            a.boundingClientRect.left - b.boundingClientRect.left,
+        )
+        .forEach((entry, rank) => {
+          const el = entry.target as HTMLElement;
+          el.style.setProperty(
+            "--reveal-delay",
+            `${Math.min(rank, REVEAL_MAX_STEP) * SCROLL_REVEAL_STEP_MS}ms`,
+          );
+          el.classList.replace("reveal-pending", "reveal");
+          revealObserver.unobserve(el);
+        });
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
 
   function createTag(name: string) {
     const el = tagTpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
@@ -239,8 +269,11 @@ const dataJson = JSON.stringify(data).replace(/</g, "\\u003c");
     return node;
   }
 
-  function render() {
+  // animate: 태그 칩으로 다시 그릴 때만 true. 칩 클릭이 이미 화면 안에서 일어나므로 IO 없이 바로 재생
+  function render(animate = false) {
     if (!featuredTpl || !cardTpl) return;
+    // 아직 관찰 중인 초기 카드는 아래에서 교체되므로 관찰을 끊어 떨어진 노드를 잡지 않게 한다
+    revealObserver.disconnect();
     const matched = activeTag
       ? data.filter((post) => post.tags.includes(activeTag))
       : data;
@@ -254,6 +287,21 @@ const dataJson = JSON.stringify(data).replace(/</g, "\\u003c");
     );
     featuredSection.hidden = !first;
     cardSection.hidden = rest.length === 0;
+
+    if (!animate) return;
+    // 대표글 → 카드 순서로 위에서부터 차례로 올라오게 한다
+    let drawn = 0;
+    [featuredSection, cardSection].forEach((section) =>
+      Array.from(section.children).forEach((child) => {
+        const el = child as HTMLElement;
+        el.style.setProperty(
+          "--reveal-delay",
+          `${Math.min(drawn, REVEAL_MAX_STEP) * CHIP_REVEAL_STEP_MS}ms`,
+        );
+        el.classList.add("reveal");
+        drawn += 1;
+      }),
+    );
   }
 
   chips.forEach((chip) =>
@@ -264,7 +312,15 @@ const dataJson = JSON.stringify(data).replace(/</g, "\\u003c");
         c.classList.toggle("chip-active", on);
         c.setAttribute("aria-pressed", String(on));
       });
-      render();
+      render(true);
+    }),
+  );
+
+  // 최초 렌더된 대표글·카드에만 등장 효과를 건다
+  [featuredSection, cardSection].forEach((section) =>
+    Array.from(section.children).forEach((child) => {
+      child.classList.add("reveal-pending");
+      revealObserver.observe(child);
     }),
   );
 </script>
