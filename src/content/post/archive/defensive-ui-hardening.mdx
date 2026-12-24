@@ -1,0 +1,91 @@
+---
+title: "방어적 UI 하드닝"
+date: 2026-12-24T12:00:00+09:00
+icon: "lucide:shield"
+tags: ["TIL", "Frontend"]
+---
+
+import Video from "@/components/mdx/Video.astro";
+import Tooltip from "@/components/ui/Tooltip.astro";
+
+---
+
+방어적 UI 하드닝(Defensive UI Hardening)이란? 화려한 인터랙션이나 최신 브라우저 기능을 도입할 때, ‘정상 작동하는 해피 패스(path)’만 챙기는 것이 아니라 실패할 수 있는 모든 예외 시나리오(브라우저 미지원, 입력 꼬임, 보안, 유지보수 실수 등)를 사전에 차단하여 UI의 완성도와 안정성을 끌어올리는 작업이다. 오늘은 그 총 5가지 정도의 방법에 대해 간단하게 알아보자.
+
+## 1. CSS 미지원 환경 및 접근성 대응에 관하여
+
+내가 운영하는 사이트에서 모션이나 애니메이션 같은 화려한 CSS를 넣는다. 현대 웹 환경에서는 일반 데스크톱이나 모바일 브라우저가 CSS를 대부분 완벽히 지원한다.
+하지만 특수 목적이나 하드웨어 제약이 있는 환경에서는 여전히 이를 지원하지 않는다. 예를 들면, 텍스트 기반 터미널 브라우저(Lynx, w3m)와 이북 리더기, 페이지를 렌더링하지 않는 일부 크롤러 등이 있다.
+
+이럴 때 어떻게 대응해야 할까?
+
+핵심은 <strong>점진적 향상(Progressive Enhancement)</strong>이다. 여기서 점진적 향상이란, 가장 기본이 되는 콘텐츠와 기능을 먼저 보장한 뒤 브라우저, 기기, 네트워크가 지원하는 만큼 스타일과 인터랙션을 단계적으로 덧붙이는 웹 설계 전략을 말한다.
+쉽게 얘기하면 ‘기본 HTML만으로도 100% 동작하되, 최신 CSS와 JS가 지원되면 사용자 경험이 더 매끄러워지는 구조’를 만드는 것이다.
+
+예를 들어, 링크 이동을 사용할 때 `<a href="/posts/hello">`로 구현해서 HTML만으로 페이지 이동, 탭 열기, 뒤로가기, 크롤링이 완벽히 작동한다. 하지만 `@view-transition { navigation: auto}`와 `view-transition-name`을 추가하면 이를 지원하는 최신 브라우저에서는 부드러운 모핑(morphing) 애니메이션이 재생된다.
+
+<Video src="/videos/defensive-ui-hardening/1.mp4" />
+
+여기서 더 나아가서 ‘접근성(Accessibility)’까지 챙겨야 한다. 브라우저가 최신 CSS를 지원한다 해도, 사용자가 어지러워하거나 시각적 피로 때문에 움직이는 화면을 원치 않을 수 있다. 이때는 CSS 미디어 쿼리인 `@media (prefers-reduced-motion: reduce)`를 활용해 OS의 ‘동작 줄이기’ 설정을 감지하고, 목록 등장(`reveal`)이나 화면 전환 모핑 같은 모든 애니메이션을 즉시 끄도록 처리하면 된다.
+
+## 2. 전역 오염 방지와 빌드 타임 안전장치
+
+전역 오염 방지
+
+전역 오염 방지가 뭘까? 말이 어려울 수 있다.
+
+**전역 오염 방지**는 특정 페이지나 컴포넌트에만 써야 할 CSS, JS가 다른 부모나 자식 페이지로 새어 나가지 않도록 격리하는 것이다. 예를 들면, `is:global`, `@view-transition`, `:root` 변수 등 전역 규칙을 잘못 스코핑(scoping)하면, 다른 페이지까지 영향을 받게 된다. 이러면 원치 않는 페이지까지 효과가 발생할 수 있어서 주의해야 한다.
+
+이를 방지하기 위해 최상위 래퍼 클래스(ex. `.posts-page`)로 CSS 선택자와 변수를 제한하거나 `@view-transition`처럼 페이지 전체 문서에 작용하는 규칙은 해당 전용 컴포넌트(`.astro`) 내부에만 선언해 다른 페이지 번들에 포함되지 않도록 격리한다.
+
+빌드 타임 안전장치
+
+빌드 타임 안전장치는 배포 전 빌드 결과물(`dist/` 폴더)을 자동으로 검사해 그런 누수나 규칙 위반을 미리 차단하는 검증 스크립트다. 즉, `pnpm run build`를 통해 `dist/`를 생성하고, `pnpm run verify:build`를 실행하여 `dist/` 내 HTML, CSS 파일을 검사한다. 이런 빌드 타임 검증이 있으면 나중에 누군가 공통 CSS를 리팩터링하거나 컴포넌트를 옮기더라도 전역 오염이나 폴백(fallback) 깨짐이 main에 배포되는 일을 사전에 차단할 수 있다(물론 현재 블로그는 혼자 개발 중이긴 하다).
+
+## 3. 브라우저 렌더링 원리를 이용한 애니메이션 재실행
+
+강제 리플로우 : 이건 [다른 글](/blogs/query-parameter-without-hook/)에서도 다뤘던 내용이라 간단히 설명하겠다. 같은 DOM 요소에 CSS 클래스를 떼었다 붙이면 브라우저가 최적화를 위해 두 동작을 합쳐 버려서 애니메이션이 다시 실행되지 않는다(아마 아무런 반응이 없는 것처럼 보일 것이다). 그 사이에 `offsetHeight`를 읽어서 브라우저가 레이아웃을 강제로 계산하게 만드는 ‘강제 리플로우’는 DOM 재생성 비용 없이 애니메이션을 초기화하는 중요한 기술이다.
+
+## 4. 한글 입력(IME)과 사용자 패턴을 고려한 UX 방어
+
+블로그의 ‘전체 글’ 페이지에는 검색바가 존재한다. 이 검색바에는 <Tooltip note="입력이 멈춘 뒤 정해진 시간이 지나야 한 번만 실행하는 방식">디바운스</Tooltip>(150ms)가 들어가는데, 특히 한글을 조합할 때(타이핑할 때) 매번 검색 결과가 나오면서 화면이 깜빡이는 불편함을 막도록 한다.
+
+또 경쟁 상태(race condition)를 해결한다. 사용자가 검색어를 입력하자마자 디바운스 시간(150ms)이 지나기 전에 검색바 옆에 위치한 필터 칩을 클릭하는 빠른 조작을 할 때, 대기 중이던 검색어가 무시되지 않고 먼저 반영된 후 칩 필터가 적용되도록 순서를 보장한다.
+
+![](../../../assets/archive/defensive-ui-hardening/1.png)
+
+## 5. 보안과 문자열 인덱스 정합성
+
+내 블로그는 검색바에서 검색어를 입력하고 디바운싱이 걸린 후에 콘텐츠와 일치한 검색어가 있다면, 하이라이팅이 되도록 구현했다. 이때 `innerHTML`을 절대 쓰지 않고 `createTextNode`와 `createElement("mark")`만 사용하여, 게시글 제목에 특수 문자나 스크립트가 섞여 있어도 HTML로 해석되지 않는다. 그래서 이 하이라이트 과정에서는 <Tooltip note="공격자가 넣은 스크립트가 다른 사용자의 브라우저에서 실행되게 하는 공격">XSS(Cross Site Scripting)</Tooltip> 공격이 들어올 틈이 없다.
+
+```ts
+// 제목 원문을 일치 구간 기준으로 나눠 텍스트 노드와 <mark>로 다시 조립한다
+function highlightTitle(title: HTMLElement, original: string, query: string) {
+  const hits = findHits(original, query); // [[start, end], ...]
+  const nodes: Node[] = [];
+  let cursor = 0;
+
+  for (const [start, end] of hits) {
+    // 일치 전 구간은 텍스트 노드로 (HTML로 해석되지 않음)
+    if (start > cursor) {
+      nodes.push(document.createTextNode(original.slice(cursor, start)));
+    }
+
+    // 일치 구간은 <mark>에 textContent로 넣는다
+    const mark = document.createElement("mark");
+    mark.className = "search-hit";
+    mark.textContent = original.slice(start, end);
+    nodes.push(mark);
+    cursor = end;
+  }
+
+  if (cursor < original.length) {
+    nodes.push(document.createTextNode(original.slice(cursor)));
+  }
+
+  // innerHTML 대신 노드를 통째로 교체
+  title.replaceChildren(...nodes);
+}
+```
+
+결국 방어적 UI 하드닝은 대단하고 엄청난 기술이라기보다 ‘사용자가 겪을 수 있는 사소한 불편함과 미래의 내 실수를 미리 막아두는 배려’에 가깝다. 화면이 화려하게 움직이는 것도 중요하지만, 어떤 환경에서든 깨지지 않고, 의도대로 탄탄하게 동작하는 기본기가 바탕이 될 때 비로소 좋은 UX가 완성된다고 생각한다.
