@@ -28,6 +28,7 @@ lint → format:check → typecheck → build → verify:build → font:check
   - 핵심 페이지(`/`, `/blogs/`, `/archive/`, `/about/`, `rss.xml`, `sitemap-index.xml`, `robots.txt`) 존재
   - 페이지 수가 `MIN_PAGES` 이상 (아카이브 HTML 조각 `chunks`는 제외하고 셈)
   - 모든 페이지에 `<title>`과 `description` 존재
+  - sitemap: 상세 URL(`/blogs/*/`, `/archive/*/`)마다 ISO `lastmod`가 있고, `/about/` 계열에는 `lastmod`가 없으며, 상세 URL 수가 상세 페이지 수와 같음
 - 라우트를 의도적으로 줄였다면 `MIN_PAGES`도 함께 낮춥니다.
 - `font:check`(`scripts/verify-font-glyphs.mjs`)는 저장소에 쓰인 한글 완성형 글자가 `public/fonts/*.subset.woff2`에 모두 있는지 검사합니다.
   - 빠진 글자가 있으면 파일별 누락 글자를 출력하고 실패합니다. 이때 `pnpm font:subset`을 실행해 subset 폰트를 다시 만듭니다.
