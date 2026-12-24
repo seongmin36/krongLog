@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, sep } from "node:path";
+import { join, relative, sep } from "node:path";
 
 const DIST = "dist";
 const MIN_PAGES = 90;
@@ -71,6 +71,58 @@ for (const file of files) {
   const hasVt = hasViewTransition(file);
   if (inBlogs && !hasVt) errors.push(`@view-transition 없음: ${file}`);
   if (!inBlogs && hasVt) errors.push(`@view-transition 누출: ${file}`);
+}
+
+// sitemap-index가 가리키는 sitemap 파일의 <url>을 모은다
+function sitemapUrls() {
+  const indexFile = join(DIST, "sitemap-index.xml");
+  if (!existsSync(indexFile)) return [];
+
+  const locs = readFileSync(indexFile, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g);
+  return [...locs].flatMap(([, loc]) => {
+    const file = join(DIST, new URL(loc).pathname);
+    if (!existsSync(file)) {
+      errors.push(`sitemap 누락: ${file}`);
+      return [];
+    }
+    const xml = readFileSync(file, "utf8");
+    return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, block]) => ({
+      path: new URL(block.match(/<loc>([^<]+)<\/loc>/)[1]).pathname,
+      lastmod: block.match(/<lastmod>([^<]*)<\/lastmod>/)?.[1],
+    }));
+  });
+}
+
+const ISO_DATE =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const sitemap = sitemapUrls();
+const detailUrls = sitemap.filter((url) =>
+  /^\/(blogs|archive)\/[^/]+\/$/.test(url.path),
+);
+for (const url of detailUrls) {
+  const valid =
+    url.lastmod !== undefined &&
+    ISO_DATE.test(url.lastmod) &&
+    !Number.isNaN(Date.parse(url.lastmod));
+  if (!valid) {
+    errors.push(
+      `상세 URL lastmod 없음 또는 형식 오류: ${url.path} (${url.lastmod ?? "없음"})`,
+    );
+  }
+}
+for (const url of sitemap) {
+  if (url.path.startsWith("/about/") && url.lastmod !== undefined) {
+    errors.push(`about 페이지에 lastmod 있음: ${url.path}`);
+  }
+}
+const detailPages = files.filter((file) => {
+  const parts = relative(DIST, file).split(sep);
+  return parts.length === 3 && ["blogs", "archive"].includes(parts[0]);
+});
+if (detailUrls.length !== detailPages.length) {
+  errors.push(
+    `sitemap 상세 URL 수 불일치: ${detailUrls.length} (상세 페이지 ${detailPages.length})`,
+  );
 }
 
 if (errors.length > 0) {
