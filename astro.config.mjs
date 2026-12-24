@@ -6,6 +6,7 @@ import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
 import icon from "astro-icon";
 import svgr from "vite-plugin-svgr";
+import { loadSitemapLastmod } from "./scripts/sitemap-lastmod.mjs";
 import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import { defineHastPlugin, htmlToHast } from "satteri";
 import {
@@ -165,6 +166,30 @@ function satteriAutolinkHeadings() {
   });
 }
 
+const lastmod = loadSitemapLastmod();
+
+function detailLastmod(map, id, pathname) {
+  const date = map.get(id);
+  if (!date) throw new Error(`lastmod 없음: ${pathname}`);
+  return date;
+}
+
+// 날짜를 알 수 없는 URL은 undefined를 돌려 lastmod를 넣지 않는다
+function lastmodOf(url) {
+  const { pathname } = new URL(url);
+  if (pathname === "/") return lastmod.homeMax;
+  if (pathname === "/blogs/") return lastmod.blogsMax;
+  if (pathname === "/archive/") return lastmod.archiveMax;
+
+  const blog = pathname.match(/^\/blogs\/([^/]+)\/$/);
+  if (blog) return detailLastmod(lastmod.blogs, blog[1], pathname);
+
+  const archive = pathname.match(/^\/archive\/([^/]+)\/$/);
+  if (archive) return detailLastmod(lastmod.archive, archive[1], pathname);
+
+  return undefined;
+}
+
 export default defineConfig({
   output: "static",
   adapter: vercel(),
@@ -246,7 +271,14 @@ export default defineConfig({
     mdx(),
     react(),
     // 아카이브 더 보기용 HTML 조각은 페이지가 아니므로 제외
-    sitemap({ filter: (page) => !page.includes("/archive/chunks/") }),
+    sitemap({
+      filter: (page) => !page.includes("/archive/chunks/"),
+      serialize(item) {
+        const date = lastmodOf(item.url);
+        if (date) item.lastmod = date;
+        return item;
+      },
+    }),
     icon(),
   ],
 });
