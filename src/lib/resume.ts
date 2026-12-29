@@ -67,6 +67,7 @@ export const RESUME_PROJECT: ResumeEntry = {
   title: "마켓컬리를 기준선으로 성능과 UX를 개선한 커머스 PWA",
   period: "2026.08 – 2026.09",
   meta: [
+    "소셜 로그인부터 상품 검색, 장바구니, 토스 결제, 주문 조회까지 이어지는 신선식품 모바일 커머스",
     "kt cloud TECH-UP 통합 프로젝트, 7개 직군 22명 중 프론트엔드 2인",
     "Next.js 16, React 19, TypeScript, TanStack Query, Zustand, Zod, MSW, Storybook, Playwright",
   ],
@@ -94,16 +95,16 @@ export const RESUME_METRICS_NOTE =
 export const RESUME_PROJECT_DETAILS: { title: string; items: ResumeText[] }[] =
   [
     {
-      title: "초기 로딩: LCP 41.7초의 원인 추적과 리소스 최적화",
+      title: "성능: 흔들리는 측정값과 LCP 41.7초의 원인 추적",
       items: [
+        {
+          text: "리소스를 줄인 뒤에도 Lighthouse LCP가 14~30초로 크게 달라짐. 폰트 전송 시간 계산과 요청 기록으로 폰트와 LCP 이미지의 preload 경쟁을 찾고, 판단 기준을 실측으로 변경",
+        },
         {
           text: "초기 측정에서 LCP가 41.7초까지 늘어난 원인을 추적해 401 응답 이후의 인증 재시도 루프로 특정. 재발급과 재시도를 각 1회로 고정하고, 1회용 refresh 토큰의 동시 재발급 요청은 in-flight Promise를 공유해 1건으로 통합",
         },
         {
           text: "WOFF2 서브셋으로 폰트 전송량을 줄이고, Critical CSS 인라인과 나머지 지연 로드로 렌더링 차단을 해소",
-        },
-        {
-          text: "개선 후에도 Lighthouse LCP가 14~30초로 달라져, 폰트 전송 시간 계산과 요청 기록으로 폰트와 LCP 이미지의 preload 경쟁을 찾고 판단 기준을 실측으로 변경",
         },
       ],
     },
@@ -171,6 +172,7 @@ export const RESUME_AI_PROJECT: ResumeEntry = {
   title: "LLM 출력을 신뢰하지 않는 AI 덱 추천 기능",
   period: "2026.04 – 2026.06",
   meta: [
+    "포켓몬 카드를 모아 덱을 짜고 턴제로 배틀하는 웹 게임",
     "kt cloud TECH-UP 프론트엔드 과정, 4인",
     "Next.js 16, React 19, Vercel AI SDK, Gemini, Zod, Supabase",
   ],
@@ -224,7 +226,7 @@ export const RESUME_ACTIVITIES: (ResumeText & { period: string })[] = [
 export const RESUME_BLOG = {
   lead: "기술 블로그",
   link: { label: "blog.kronglog.dev", href: "https://blog.kronglog.dev/" },
-  text: ", 기술 글 29편과 TIL 61편",
+  text: ", 기술 글 30편과 TIL 68편",
 };
 
 export const RESUME_SKILLS: { term: string; text: string }[] = [
@@ -245,6 +247,6 @@ export const RESUME_SKILLS: { term: string; text: string }[] = [
 
 export const RESUME_EDUCATION: ResumeText & { period: string } = {
   lead: "서경대학교",
-  text: "컴퓨터공학과, 3학년 2학기 수료 후 2026년 휴학 중",
+  text: "컴퓨터공학과, 3학년 2학기 수료 후 휴학 중, 2027년 1학기 복학 예정",
   period: "2021.03 – 2028.02 (졸업 예정)",
 };
