@@ -13,7 +13,6 @@ const primaryPill =
   "border-transparent bg-primary px-4 font-bold text-white dark:bg-dark-text dark:text-dark";
 const primaryHover = "hover:bg-primary/92 dark:hover:bg-dark-text/92";
 const activeMotion = "cursor-pointer transition-colors duration-200";
-const disabledMotion = "cursor-default opacity-35";
 const backLinkClass =
   "inline-flex items-center gap-1.5 text-[13.5px] text-description no-underline transition-colors duration-200 hover:text-primary dark:text-muted dark:hover:text-dark-text";
 ---
@@ -36,66 +35,26 @@ const backLinkClass =
       인쇄
     </button>
 
-    {
-      RESUME_PDF_HREF ? (
-        <a
-          href={RESUME_PDF_HREF}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-astro-prefetch="false"
-          class:list={[
-            pillBase,
-            outlinePill,
-            "px-3.5",
-            activeMotion,
-            outlineHover,
-          ]}
-        >
-          <Icon
-            name="lucide:external-link"
-            class="size-3.5"
-            aria-hidden="true"
-          />
-          원본 PDF
-        </a>
-      ) : (
-        <button
-          type="button"
-          disabled
-          class:list={[pillBase, outlinePill, "px-3.5", disabledMotion]}
-        >
-          <Icon
-            name="lucide:external-link"
-            class="size-3.5"
-            aria-hidden="true"
-          />
-          원본 PDF
-        </button>
-      )
-    }
+    <a
+      href={RESUME_PDF_HREF}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-astro-prefetch="false"
+      class:list={[pillBase, outlinePill, "px-3.5", activeMotion, outlineHover]}
+    >
+      <Icon name="lucide:external-link" class="size-3.5" aria-hidden="true" />
+      원본 PDF
+    </a>
 
-    {
-      RESUME_PDF_HREF ? (
-        <a
-          href={RESUME_PDF_HREF}
-          download={RESUME_PDF_NAME}
-          data-astro-prefetch="false"
-          class:list={[pillBase, primaryPill, activeMotion, primaryHover]}
-        >
-          <Icon name="lucide:download" class="size-3.5" aria-hidden="true" />
-          PDF 다운로드
-        </a>
-      ) : (
-        <button
-          type="button"
-          disabled
-          class:list={[pillBase, primaryPill, disabledMotion]}
-        >
-          <Icon name="lucide:download" class="size-3.5" aria-hidden="true" />
-          PDF 다운로드
-        </button>
-      )
-    }
+    <a
+      href={RESUME_PDF_HREF}
+      download={RESUME_PDF_NAME}
+      data-astro-prefetch="false"
+      class:list={[pillBase, primaryPill, activeMotion, primaryHover]}
+    >
+      <Icon name="lucide:download" class="size-3.5" aria-hidden="true" />
+      PDF 다운로드
+    </a>
   </div>
 </div>
 
