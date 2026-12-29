@@ -6,3 +6,66 @@
 .dark .about-page :is(a, button):focus-visible {
   outline-color: color-mix(in srgb, var(--color-dark-text) 28%, transparent);
 }
+
+/* 히어로 첫 등장: 프롬프트 → 제목 → 소개 순으로 짧게 떠오른다 (CSS만 사용) */
+@keyframes about-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.about-page [data-hero-step] {
+  animation: about-hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.about-page [data-hero-step="1"] {
+  animation-delay: 100ms;
+}
+.about-page [data-hero-step="2"] {
+  animation-delay: 200ms;
+}
+
+/* 저는 이런 사람입니다: 첫 화면에서 헤더 → 본문 → 막대 순으로 CSS만으로 등장한다 (첫 페인트부터 적용) */
+.about-page [data-reveal-intro] {
+  animation: about-hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(300ms + var(--intro-step, 0) * 90ms);
+}
+@keyframes about-value-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.about-page [data-reveal-intro] [data-value-bar] {
+  animation: about-value-bar-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 390ms;
+}
+
+/* 스크롤로 들어오는 막대: 상위가 .reveal-pending일 때만 0 높이, reveal 전환으로 그려진다 */
+.about-page [data-value-bar] {
+  transform-origin: top;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  /* 상위 본문의 --reveal-delay를 그대로 상속해 글과 같은 시차로 그린다 */
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.about-page .reveal-pending [data-value-bar] {
+  transform: scaleY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page [data-hero-step],
+  .about-page [data-reveal-intro],
+  .about-page [data-reveal-intro] [data-value-bar] {
+    animation: none;
+  }
+  .about-page .reveal-pending [data-value-bar],
+  .about-page [data-value-bar] {
+    transition: none;
+    transform: scaleY(1);
+  }
+}

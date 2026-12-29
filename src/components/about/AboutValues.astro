@@ -8,6 +8,7 @@ import { ABOUT_VALUES } from "@/lib/about";
   title="저는 이런 사람입니다"
   id="about-values"
   layout="split"
+  intro
 >
   <ul class="flex flex-col gap-10">
     {
@@ -15,6 +16,7 @@ import { ABOUT_VALUES } from "@/lib/about";
         <li class="flex gap-5">
           <span
             class="bg-primary dark:bg-dark-text w-[3px] shrink-0 rounded-full opacity-35"
+            data-value-bar
             aria-hidden="true"
           />
           <div class="max-w-[680px] min-w-0">

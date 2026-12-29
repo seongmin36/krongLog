@@ -5,6 +5,7 @@ import AboutEvents from "@/components/about/AboutEvents.astro";
 import AboutHero from "@/components/about/AboutHero.astro";
 import AboutNow from "@/components/about/AboutNow.astro";
 import AboutRecords from "@/components/about/AboutRecords.astro";
+import AboutReveal from "@/components/about/AboutReveal.astro";
 import AboutResume from "@/components/about/AboutResume.astro";
 import AboutValues from "@/components/about/AboutValues.astro";
 import { getSortedArchive } from "@/lib/archive";
@@ -34,4 +35,5 @@ const topTags = countTopTags(posts, 5);
     />
     <AboutResume />
   </div>
+  <AboutReveal />
 </BaseLayout>

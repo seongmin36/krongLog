@@ -9,6 +9,8 @@ interface Props {
   /** split: 제목 왼쪽 · 본문 오른쪽(lg 이상) / stack: 제목 아래 본문 */
   layout?: "split" | "stack";
   compact?: boolean;
+  /** 첫 화면 등장을 CSS로 처리할 섹션 (헤더 → 본문 순서) */
+  intro?: boolean;
 }
 
 const {
@@ -18,6 +20,7 @@ const {
   description,
   layout = "stack",
   compact = false,
+  intro = false,
 } = Astro.props;
 
 const isSplit = layout === "split";
@@ -37,7 +40,12 @@ const hasActions = Astro.slots.has("actions");
 
 <section aria-labelledby={id} class={sectionClass}>
   <div class={gridClass}>
-    <div class={headerClass}>
+    <div
+      class={headerClass}
+      data-reveal
+      data-reveal-intro={intro ? "" : undefined}
+      style={intro ? "--intro-step: 0" : undefined}
+    >
       <div>
         <p
           class="text-primary dark:text-dark-text font-mono text-sm leading-none"
@@ -66,7 +74,12 @@ const hasActions = Astro.slots.has("actions");
         )
       }
     </div>
-    <div class={bodyClass}>
+    <div
+      class={bodyClass}
+      data-reveal
+      data-reveal-intro={intro ? "" : undefined}
+      style={intro ? "--intro-step: 1" : undefined}
+    >
       <slot />
     </div>
   </div>
