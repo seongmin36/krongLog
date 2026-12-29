@@ -11,6 +11,9 @@
 |------|------|------|
 | 1 | `eslint --fix` | `*.{js,mjs,ts,tsx,astro}` |
 | 2 | `prettier --write` | `*.{js,mjs,ts,tsx,astro,css,json}` |
+| 3 | `resume-pdf` (`scripts/check-resume-pdf.mjs`) | `src/lib/resume.ts` |
+
+- `resume-pdf`는 `src/lib/resume.ts`가 스테이지됐는데 `public/resume/resume.pdf`가 스테이지되지 않았으면 커밋을 막습니다. 두 파일을 같은 커밋에 넣으면 통과합니다.
 
 - 고친 내용은 자동으로 다시 스테이지됩니다(`stage_fixed`).
 - 훅은 `pnpm install` 때 `prepare` 스크립트로 설치됩니다. CI에서는 설치하지 않습니다.
@@ -26,6 +29,7 @@ lint → format:check → typecheck → build → verify:build → font:check
 
 - `verify:build`(`scripts/verify-build.mjs`)는 `dist`를 검사합니다.
   - 핵심 페이지(`/`, `/blogs/`, `/archive/`, `/about/`, `rss.xml`, `sitemap-index.xml`, `robots.txt`) 존재
+  - 이력서 PDF(`/resume/resume.pdf`) 존재
   - 페이지 수가 `MIN_PAGES` 이상 (아카이브 HTML 조각 `chunks`는 제외하고 셈)
   - 모든 페이지에 `<title>`과 `description` 존재
   - sitemap: 상세 URL(`/blogs/*/`, `/archive/*/`)마다 ISO `lastmod`가 있고, `/about/` 계열에는 `lastmod`가 없으며, 상세 URL 수가 상세 페이지 수와 같음

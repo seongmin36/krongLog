@@ -8,6 +8,7 @@ const REQUIRED = [
   "blogs/index.html",
   "archive/index.html",
   "about/index.html",
+  "resume/resume.pdf",
   "rss.xml",
   "sitemap-index.xml",
   "robots.txt",

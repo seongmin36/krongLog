@@ -70,3 +70,5 @@ pnpm writing:check # 글의 해요체·금지어·옛 공식 검사 (인자: 파
 **블로그 글 다듬기:** 사람이 쓴 초안을 감수할 때는 `docs/ai/writing/style-guide.md`(문체 기준, 2026년 8월 이후 톤)와 `.claude/agents/editor.md`(감수 에이전트 정의)를 따릅니다. 초안과 최종 문장은 사람이 쓰고, AI는 서식 정리·문장 다듬기·톤 맞추기만 돕습니다. 서식은 `.claude/agents/formatter.md`, 마지막 검사는 `pnpm writing:check`로 합니다.
 
 **동영상 파이프라인:** 원본 `.mov` 파일은 `raw-videos/` 폴더에 저장하며(git-ignored), `pnpm video:build` 또는 `pnpm build` 시 `scripts/process-videos.mjs`가 ffmpeg로 `public/videos/`에 `.mp4`로 자동 변환합니다. 이미 변환된 파일은 스킵됩니다. MDX에서는 `<Video src="/videos/폴더명/파일.mp4" />` 컴포넌트(`src/components/mdx/Video.astro`)로 사용하며, 런타임 JS 없이 `<video>` 태그만 렌더링됩니다.
+
+**이력서 PDF:** 이력서 PDF는 `public/resume/resume.pdf`에 두고 git에 올립니다. 원본은 `~/Downloads/이력서 관련 문서/조성민_Frontend_이력서.pdf`이므로, 이 파일을 `public/resume/resume.pdf`로 복사해 씁니다. `src/lib/resume.ts`를 고쳤다면 PDF도 같은 커밋에 넣어야 하며, 빠뜨리면 lefthook의 `resume-pdf` 검사가 커밋을 막습니다. PDF를 바꾸면 `src/lib/resume-file.ts`의 `RESUME_PDF_UPDATED` 날짜도 바꿉니다.

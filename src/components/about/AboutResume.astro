@@ -9,7 +9,15 @@ import {
   ABOUT_LINKEDIN_URL,
   ABOUT_RESUME_HREF,
 } from "@/lib/about";
-import { RESUME_PDF_HREF, RESUME_PDF_NAME } from "@/lib/resume-file";
+import {
+  RESUME_PDF_HREF,
+  RESUME_PDF_NAME,
+  RESUME_PDF_SIZE_LABEL,
+  RESUME_PDF_UPDATED,
+} from "@/lib/resume-file";
+
+// "PDF · 62KB · 2026.12.29 업데이트" (크기를 모르면 크기 부분만 뺀다)
+const resumeMeta = `${["PDF", RESUME_PDF_SIZE_LABEL, RESUME_PDF_UPDATED].filter(Boolean).join(" · ")} 업데이트`;
 
 // 장식 이력서 미리보기의 막대 묶음 (묶음마다 첫 막대는 굵은 제목 막대)
 const barGroups = [
@@ -60,7 +68,6 @@ const socialButtonClass =
             variant="primary"
             href={RESUME_PDF_HREF}
             download={RESUME_PDF_NAME}
-            disabled={!RESUME_PDF_HREF}
             data-astro-prefetch="false"
           >
             <Icon
@@ -82,7 +89,7 @@ const socialButtonClass =
         <p
           class="text-muted-alpha dark:text-muted-dark mt-5 font-mono text-[13px]"
         >
-          PDF · 175KB · 2026.11.21 업데이트
+          {resumeMeta}
         </p>
 
         <div
