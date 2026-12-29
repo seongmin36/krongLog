@@ -10,3 +10,7 @@ pre-commit:
       glob: "*.{js,mjs,ts,tsx,astro,css,json}"
       run: pnpm exec prettier --write {staged_files}
       stage_fixed: true
+
+    - name: resume-pdf
+      glob: "{src/lib/resume.ts,public/resume/resume.pdf}"
+      run: node scripts/check-resume-pdf.mjs
